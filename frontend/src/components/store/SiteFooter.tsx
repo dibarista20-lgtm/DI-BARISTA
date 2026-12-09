@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { cacheLife } from 'next/cache';
 import { getDictionary, type Locale } from '@/lib/i18n';
 import { SOCIAL_LINKS } from '@/lib/site';
-import { AmbientVideo } from './AmbientVideo';
 import { ContactForm } from './ContactForm';
 import { FooterActions } from './FooterActions';
 
@@ -11,6 +10,10 @@ async function currentYear() {
   cacheLife('days');
   return new Date().getFullYear();
 }
+
+/** Brand slogan: kept in English in both languages, like the logo */
+const SLOGAN = 'Loved coffee all along';
+const UAE_STORE_URL = 'https://dibarista.ae';
 
 const GALLERY = ['/media/story/social-1.webp', '/media/story/social-2.webp', '/media/story/social-3.webp'];
 
@@ -85,39 +88,26 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="footer-brand">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="footer-mark" src="/media/brand-mark.png" alt="" width={84} height={84} />
-        <p className="footer-tagline">
-          {t.tagline[0]}
-          <br />
-          {t.tagline[1]}
+      <a className="footer-uae" href={UAE_STORE_URL} target="_blank" rel="noopener">
+        <span className="footer-uae-text">
+          <span className="footer-uae-eyebrow ui-caps">{t.uaeEyebrow}</span>
+          <span className="footer-uae-title">{t.uaeTitle}</span>
+        </span>
+        <span className="footer-uae-cta">
+          <span dir="ltr">dibarista.ae</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </a>
+
+      {/* Sign-off: the brand logo (bean + DI BARISTA) in the brand colour, the slogan under it */}
+      <div className="footer-signoff">
+        <span className="footer-logo" role="img" aria-label="DI BARISTA" />
+        <p className="footer-slogan" dir="ltr" lang="en">
+          {SLOGAN}
         </p>
       </div>
-
-      {/* The wordmark is a stencil: the page colour is drawn over the video with the letters cut out */}
-      <div className="footer-wordmark" aria-hidden="true">
-        <AmbientVideo
-          className="footer-wordmark-video"
-          poster="/media/hero/hero-poster.jpg"
-          sources={[
-            { src: '/media/hero/hero-960.mp4', media: '(max-width: 767px)' },
-            { src: '/media/hero/hero-1600.mp4' },
-          ]}
-        />
-        <svg viewBox="0 0 1400 118" preserveAspectRatio="xMidYMid slice" focusable="false">
-          <defs>
-            <mask id="footer-wordmark-mask" maskUnits="userSpaceOnUse" x="-10" y="-10" width="1420" height="138">
-              <rect x="-10" y="-10" width="1420" height="138" fill="white" />
-              <text x="0" y="118" textLength="1400" lengthAdjust="spacing" fill="black" direction="ltr">
-                DI BARISTA
-              </text>
-            </mask>
-          </defs>
-          <rect className="footer-wordmark-cover" x="-10" y="-10" width="1420" height="138" mask="url(#footer-wordmark-mask)" />
-        </svg>
-      </div>
-      <p className="sr-only">DI BARISTA</p>
 
       <p className="footer-legal">{t.rights(year)}</p>
     </footer>

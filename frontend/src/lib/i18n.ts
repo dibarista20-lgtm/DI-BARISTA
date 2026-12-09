@@ -271,6 +271,8 @@ const en = {
     tooMany: 'Too many messages. Please try again in a few minutes.',
     error: 'Something went wrong. Please try again.',
     tagline: ['Specialty coffee, roasted in small batches.', 'Loved coffee all along.'],
+    uaeEyebrow: 'In the UAE?',
+    uaeTitle: 'Shop our UAE store',
     rights: (year: number) => `© ${year} DI BARISTA. All rights reserved.`,
   },
   explore: {
@@ -646,6 +648,8 @@ const ar: Dictionary = {
     tooMany: 'رسايل كتير، جرّب تاني بعد دقايق.',
     error: 'حصلت مشكلة، جرّب تاني.',
     tagline: ['قهوة مختصة محمّصة على دفعات صغيرة.', 'بنحب القهوة من زمان.'],
+    uaeEyebrow: 'في الإمارات؟',
+    uaeTitle: 'ادخل على متجرنا في الإمارات',
     rights: (year: number) => `© ${year.toLocaleString('ar-EG', { useGrouping: false })} دي باريستا. كل الحقوق محفوظة.`,
   },
   explore: {

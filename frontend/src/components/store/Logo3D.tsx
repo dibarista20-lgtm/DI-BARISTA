@@ -7,13 +7,9 @@ const MODEL_URL = '/media/3d/dibarista-logo.glb';
 /** Flat copy of the same logo, shown until the model is ready (and if WebGL is missing) */
 const FLAT_URL = '/media/dibarista-logo.svg';
 
-/** How far the logo turns toward the mouse, and the idle sway on touch screens */
-const MAX_TURN_Y = 22;
-const MAX_TILT_X = 8;
-const TOUCH_SWAY = 14;
-/** Share of the canvas width the logo fills when facing front (room to turn without clipping) */
+/** Share of the canvas width the logo fills */
 const FILL = 0.92;
-/** Canvas height vs the logo's own height: room above and below for the near edge to grow */
+/** Canvas height vs the logo's own height */
 const HEIGHT_ROOM = 1.8;
 const FOV = 10;
 
@@ -21,8 +17,7 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 
 /**
  * The brand logo as the real 3D model made in Blender, rendered with three.js on a transparent
- * canvas over the hero video. It turns toward the mouse (left/right and a little up/down) and
- * eases back when the mouse leaves; on touch screens it sways gently on its own.
+ * canvas over the hero video. It stays still, facing front.
  */
 export function Logo3D() {
   const root = useRef<HTMLDivElement>(null);
@@ -89,83 +84,16 @@ export function Logo3D() {
         camera.position.set(0, 0, size.x / FILL / 2 / (Math.tan(rad(FOV / 2)) * camera.aspect) + size.z / 2);
         camera.lookAt(0, 0, 0);
         camera.updateProjectionMatrix();
-        dirty = true;
+        renderer.render(scene, camera);
       };
 
-      // ---- motion: follow the mouse, sway on touch screens ----
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const touchOnly = window.matchMedia('(hover: none)');
-      const target = { y: 0, x: 0 };
-      const now = { y: 0, x: 0 };
-      let dirty = true;
-
-      const onMove = (e: PointerEvent) => {
-        if (e.pointerType === 'touch') return;
-        const r = host.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
-        const dy = (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2);
-        target.y = Math.max(-1, Math.min(1, dx)) * rad(MAX_TURN_Y);
-        target.x = Math.max(-1, Math.min(1, dy)) * rad(MAX_TILT_X);
-      };
-      const onLeave = () => {
-        target.y = 0;
-        target.x = 0;
-      };
-      window.addEventListener('pointermove', onMove, { passive: true });
-      document.documentElement.addEventListener('mouseleave', onLeave);
-
-      let visible = true;
-      const io = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible) loop();
-      });
-      io.observe(host);
+      // Still: drawn facing front, redrawn only when the size changes
       const ro = new ResizeObserver(fit);
       ro.observe(host);
       fit();
-
-      let raf = 0;
-      let last = performance.now();
-      const start = last;
-      function loop() {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame((t) => {
-          const dt = Math.min(0.1, (t - last) / 1000);
-          last = t;
-          if (touchOnly.matches && !reduce.matches) {
-            target.y = Math.sin(((t - start) / 6000) * Math.PI * 2) * rad(TOUCH_SWAY);
-            target.x = 0;
-          }
-          const k = 1 - Math.exp(-dt * 5);
-          const before = now.y + now.x;
-          now.y += (target.y - now.y) * k;
-          now.x += (target.x - now.x) * k;
-          if (dirty || Math.abs(now.y + now.x - before) > 1e-5) {
-            pivot.rotation.set(now.x, now.y, 0);
-            renderer.render(scene, camera);
-            dirty = false;
-          }
-          if (visible && !document.hidden) loop();
-        });
-      }
-      const onVisibility = () => {
-        if (!document.hidden && visible) {
-          last = performance.now();
-          loop();
-        }
-      };
-      document.addEventListener('visibilitychange', onVisibility);
-
-      renderer.render(scene, camera);
       host.dataset.ready = 'true';
-      loop();
 
       cleanup = () => {
-        cancelAnimationFrame(raf);
-        window.removeEventListener('pointermove', onMove);
-        document.documentElement.removeEventListener('mouseleave', onLeave);
-        document.removeEventListener('visibilitychange', onVisibility);
-        io.disconnect();
         ro.disconnect();
         model.traverse((o) => {
           const mesh = o as InstanceType<typeof THREE.Mesh>;

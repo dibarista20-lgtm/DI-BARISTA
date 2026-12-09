@@ -381,7 +381,8 @@
    card photo, 15svh). 7 = the logo's width / height. */
 .logo3d {
   position: relative;
-  width: min(100%, max(260px, calc((85svh - 446px) * 7)));
+  width: min(82%, max(260px, calc((85svh - 446px) * 7)));
+  margin-inline: auto;
   aspect-ratio: 393 / 56;
 }
 
@@ -2605,7 +2606,8 @@ a.page-step:hover {
 
 /* ---------- Footer ---------- */
 .site-footer {
-  padding-bottom: 28px;
+  /* room under the copyright line so the floating "Now brewing" pill never covers it */
+  padding-bottom: calc(var(--pill-space) + 12px);
 }
 
 .footer-cols {
@@ -2759,79 +2761,112 @@ a.page-step:hover {
   height: 94px;
 }
 
-.footer-brand {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+/* UAE store: a full-width row that reads as a link, arrow pill on the far side */
+.footer-uae {
+  display: flex;
   align-items: center;
-  gap: 24px;
+  justify-content: space-between;
+  gap: 16px;
   padding: 22px calc(var(--gutter) + 20px);
   border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.25s ease;
 }
 
-.footer-mark {
-  width: 76px;
-  height: 76px;
-  filter: brightness(0);
-  opacity: 0.85;
+.footer-uae:hover {
+  background: var(--surface-soft);
 }
 
-:root[data-theme="dark"] .footer-mark {
-  filter: brightness(0) invert(1);
+.footer-uae-text {
+  display: grid;
+  gap: 4px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .footer-mark {
-    filter: brightness(0) invert(1);
-  }
+.footer-uae-eyebrow {
+  color: var(--muted);
+  font-size: 10.5px;
 }
 
-.footer-tagline {
-  margin: 0;
-  font-size: 16px;
+:root[dir="rtl"] .footer-uae-eyebrow {
+  font-size: 13px;
+}
+
+.footer-uae-title {
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
-.footer-wordmark {
-  position: relative;
-  aspect-ratio: 1400 / 118;
-  margin: 18px calc(var(--gutter) + 20px) 0;
-  overflow: hidden;
-  isolation: isolate;
+.footer-uae-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.25s ease;
 }
 
-.footer-wordmark-video {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.footer-uae:hover .footer-uae-cta {
+  transform: translateX(3px);
 }
 
-.footer-wordmark svg {
-  position: absolute;
-  inset: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
+:root[dir="rtl"] .footer-uae:hover .footer-uae-cta {
+  transform: translateX(-3px);
 }
 
-.footer-wordmark text {
+.footer-uae-cta svg {
+  width: 14px;
+  height: 14px;
+}
+
+:root[dir="rtl"] .footer-uae-cta svg {
+  transform: scaleX(-1);
+}
+
+.footer-uae:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Sign-off: the real brand logo painted in the brand colour through a mask, so it follows the theme */
+.footer-signoff {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  padding: clamp(40px, 6vw, 72px) calc(var(--gutter) + 20px) 0;
+  text-align: center;
+}
+
+.footer-logo {
+  display: block;
+  width: min(100%, 560px);
+  aspect-ratio: 393 / 56;
+  background: var(--accent);
+  -webkit-mask: url("/media/dibarista-logo.svg") center / contain no-repeat;
+  mask: url("/media/dibarista-logo.svg") center / contain no-repeat;
+}
+
+.footer-slogan {
+  margin: 0;
+  color: var(--accent);
   font-family: var(--font-display), sans-serif;
-  font-stretch: 125%;
-  font-weight: 800;
-  font-size: 164px;
-}
-
-.footer-wordmark-cover {
-  fill: var(--bg);
-  transition: fill 0.3s ease;
+  font-size: clamp(13px, 1.3vw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
 }
 
 .footer-legal {
-  margin: 16px calc(var(--gutter) + 20px) 0;
+  margin: clamp(28px, 4vw, 44px) calc(var(--gutter) + 20px) 0;
   color: var(--muted);
   font-size: 11.5px;
+  text-align: center;
 }
 
 @media (max-width: 1023px) {
@@ -2859,21 +2894,31 @@ a.page-step:hover {
     padding: 28px calc(var(--gutter) + 6px);
   }
 
-  .footer-brand {
-    grid-template-columns: 56px 1fr;
+  .footer-uae {
     padding: 20px calc(var(--gutter) + 6px);
   }
 
-  .footer-mark {
-    width: 52px;
-    height: 52px;
+  .footer-uae-title {
+    font-size: 15px;
   }
 
-  .footer-tagline {
-    font-size: 14px;
+  .footer-uae-cta {
+    padding: 9px 13px;
+    font-size: 13px;
   }
 
-  .footer-wordmark,
+  .footer-signoff {
+    padding-inline: calc(var(--gutter) + 6px);
+  }
+
+  .footer-logo {
+    width: 86%;
+  }
+
+  .footer-slogan {
+    letter-spacing: 0.2em;
+  }
+
   .footer-legal {
     margin-inline: calc(var(--gutter) + 6px);
   }
