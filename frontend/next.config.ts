@@ -46,9 +46,11 @@ const nextConfig: NextConfig = {
   experimental: {
     // Two root layouts (admin + storefront [locale]) need a routing-level 404 page
     globalNotFound: true,
-    // NEXT_DEV_FS_CACHE=false skips Turbopack's on-disk dev cache (useful when disk space is tight)
-    turbopackFileSystemCacheForDev: process.env.NEXT_DEV_FS_CACHE !== "false",
-    turbopackFileSystemCacheForBuild: process.env.NEXT_BUILD_FS_CACHE !== "false",
+    // Turbopack's on-disk cache is off: with the Tailwind CSS loader it kept serving an old
+    // store.css after edits (a production deploy shipped new HTML with stale CSS).
+    // Opt back in with NEXT_DEV_FS_CACHE=true / NEXT_BUILD_FS_CACHE=true.
+    turbopackFileSystemCacheForDev: process.env.NEXT_DEV_FS_CACHE === "true",
+    turbopackFileSystemCacheForBuild: process.env.NEXT_BUILD_FS_CACHE === "true",
   },
   turbopack: {
     rules: {

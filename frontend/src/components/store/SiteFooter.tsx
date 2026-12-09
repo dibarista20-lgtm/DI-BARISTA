@@ -95,7 +95,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         </span>
         <span className="footer-uae-cta">
           <span dir="ltr">dibarista.ae</span>
-          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
             <path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
