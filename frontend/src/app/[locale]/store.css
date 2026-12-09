@@ -2846,10 +2846,17 @@ a.page-step:hover {
 .footer-logo {
   display: block;
   width: min(100%, 560px);
+  height: auto;
   aspect-ratio: 393 / 56;
-  background: var(--accent);
-  -webkit-mask: url("/media/dibarista-logo.svg") center / contain no-repeat;
-  mask: url("/media/dibarista-logo.svg") center / contain no-repeat;
+}
+
+/* Same colours as the logo: coffee mark in the brand orange, letters in the text colour */
+.footer-logo .brand-logo-mark {
+  fill: #f99d58;
+}
+
+.footer-logo .brand-logo-text {
+  fill: var(--ink);
 }
 
 .footer-slogan {
@@ -2922,6 +2929,63 @@ a.page-step:hover {
   .footer-legal {
     margin-inline: calc(var(--gutter) + 6px);
   }
+}
+
+/* ---------- Category pages ---------- */
+.category-page {
+  padding: 40px var(--gutter) 120px;
+}
+
+.category-crumbs {
+  max-width: 1200px;
+  margin: 0 auto 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.category-crumbs a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.category-intro {
+  max-width: 640px;
+  margin: 0 auto 40px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.category-more {
+  max-width: 1200px;
+  margin: 64px auto 0;
+  text-align: center;
+}
+
+.category-more ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-more a {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.category-more a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* ---------- Checkout ---------- */

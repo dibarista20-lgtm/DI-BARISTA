@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description: t.intro,
     alternates: {
       canonical: `/${locale}/track-order`,
-      languages: { en: '/en/track-order', ar: '/ar/track-order' },
+      languages: { en: '/en/track-order', ar: '/ar/track-order', 'x-default': '/en/track-order' },
     },
   };
 }

@@ -42,7 +42,7 @@ const en = {
     themeLabel: 'Switch colour theme',
   },
   hero: {
-    heading: 'DI BARISTA: specialty coffee roasted in Cairo',
+    heading: 'DI BARISTA Coffee: specialty coffee, coffee capsules and coffee beans roasted in Cairo',
     featured: 'Featured coffees',
     addToBag: 'Add to bag',
     previous: 'Previous coffee',
@@ -357,6 +357,30 @@ const en = {
     page: (n: number) => `Page ${n}`,
     showing: (shown: number, total: number) => `${shown} of ${total} coffees`,
   },
+  category: {
+    breadcrumbHome: 'Home',
+    otherCategories: 'More coffee',
+    pages: {
+      capsules: {
+        title: 'Coffee Capsules',
+        metaTitle: 'Coffee Capsules in Egypt',
+        intro:
+          'Specialty coffee capsules from DI BARISTA, roasted in small batches in Cairo and delivered across Egypt, with cash on delivery.',
+      },
+      beans: {
+        title: 'Coffee Beans',
+        metaTitle: 'Specialty Coffee Beans in Egypt',
+        intro:
+          'Specialty coffee beans from DI BARISTA, roasted in small batches in Cairo and delivered across Egypt, with cash on delivery.',
+      },
+      arabic: {
+        title: 'Grinded Coffee',
+        metaTitle: 'Turkish & Arabic Grinded Coffee in Egypt',
+        intro:
+          'Turkish and Arabic grinded coffee from DI BARISTA, including blends with cardamom, roasted in Cairo and delivered across Egypt, with cash on delivery.',
+      },
+    },
+  },
   cart: {
     title: 'Your bag',
     items: (n: number) => (n === 1 ? '1 item' : `${n} items`),
@@ -418,7 +442,7 @@ const ar: Dictionary = {
     themeLabel: 'تغيير ألوان الموقع',
   },
   hero: {
-    heading: 'دي باريستا: قهوة مختصة محمّصة في القاهرة',
+    heading: 'دي باريستا كوفي: قهوة مختصة وكبسولات وبن محمّص في القاهرة',
     featured: 'قهوة مختارة',
     addToBag: 'أضف للسلة',
     previous: 'القهوة السابقة',
@@ -735,6 +759,30 @@ const ar: Dictionary = {
     page: (n: number) => `صفحة ${n.toLocaleString('ar-EG')}`,
     showing: (shown: number, total: number) =>
       `${shown.toLocaleString('ar-EG')} من ${total.toLocaleString('ar-EG')} منتج`,
+  },
+  category: {
+    breadcrumbHome: 'الرئيسية',
+    otherCategories: 'قهوة تانية',
+    pages: {
+      capsules: {
+        title: 'كبسولات قهوة',
+        metaTitle: 'كبسولات قهوة في مصر',
+        intro:
+          'كبسولات قهوة مختصة من دي باريستا، محمّصة على دفعات صغيرة في القاهرة وبتوصل لكل مصر، ومتاح الدفع عند الاستلام.',
+      },
+      beans: {
+        title: 'بن قهوة مختص',
+        metaTitle: 'بن قهوة مختص في مصر',
+        intro:
+          'بن مختص من دي باريستا، محمّص على دفعات صغيرة في القاهرة وبيوصل لكل مصر، ومتاح الدفع عند الاستلام.',
+      },
+      arabic: {
+        title: 'قهوة مطحونة: تركي وعربي',
+        metaTitle: 'قهوة تركي وعربي مطحونة في مصر',
+        intro:
+          'قهوة تركي وعربي مطحونة من دي باريستا، منها خلطات بالهيل، محمّصة في القاهرة وبتوصل لكل مصر، ومتاح الدفع عند الاستلام.',
+      },
+    },
   },
   cart: {
     title: 'سلتك',

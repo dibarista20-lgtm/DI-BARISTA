@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { cacheLife } from 'next/cache';
 import { getDictionary, type Locale } from '@/lib/i18n';
 import { SOCIAL_LINKS } from '@/lib/site';
+import { CATEGORY_PAGES } from '@/lib/storefront-products';
 import { ContactForm } from './ContactForm';
 import { FooterActions } from './FooterActions';
+import { BrandLogo } from './BrandLogo';
 
 async function currentYear() {
   'use cache';
@@ -46,9 +48,9 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <li>
               <Link href={`/${locale}#catalog`}>{t.allCoffee}</Link>
             </li>
-            {(['capsules', 'beans', 'arabic'] as const).map((tab) => (
-              <li key={tab}>
-                <Link href={`/${locale}?tab=${tab}#catalog`}>{tabs[tab]}</Link>
+            {CATEGORY_PAGES.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/${locale}/shop/${c.slug}`}>{tabs[c.tab]}</Link>
               </li>
             ))}
           </ul>
@@ -103,7 +105,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
 
       {/* Sign-off: the brand logo (bean + DI BARISTA) in the brand colour, the slogan under it */}
       <div className="footer-signoff">
-        <span className="footer-logo" role="img" aria-label="DI BARISTA" />
+        <BrandLogo className="footer-logo" />
         <p className="footer-slogan" dir="ltr" lang="en">
           {SLOGAN}
         </p>

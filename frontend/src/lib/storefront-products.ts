@@ -17,6 +17,15 @@ export const SHOP_TABS = [
 ] as const;
 export type ShopTab = (typeof SHOP_TABS)[number]['key'];
 
+/** Categories that get their own crawlable page at /{locale}/shop/{slug} */
+export const CATEGORY_PAGES = SHOP_TABS.flatMap((t) =>
+  t.categorySlug ? [{ tab: t.key as Exclude<ShopTab, 'all'>, slug: t.categorySlug }] : [],
+);
+
+export function categoryPageBySlug(slug: string) {
+  return CATEGORY_PAGES.find((c) => c.slug === slug);
+}
+
 export function isShopTab(value: string | undefined): value is ShopTab {
   return SHOP_TABS.some((t) => t.key === value);
 }

@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { LOCALES } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/site';
-import { getStoreCatalog } from '@/lib/storefront-products';
+import { CATEGORY_PAGES, getStoreCatalog } from '@/lib/storefront-products';
 
-/** Home + every product page, in both languages with hreflang alternates */
+/** Home, the coffee category pages and every product page, in both languages with hreflang alternates */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pairs = (path: string) =>
     Object.fromEntries(LOCALES.map((l) => [l, `${SITE_URL}/${l}${path}`]));
@@ -14,6 +14,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 1,
     alternates: { languages: pairs('') },
   }));
+
+  const categories: MetadataRoute.Sitemap = CATEGORY_PAGES.flatMap((c) =>
+    LOCALES.map((locale) => ({
+      url: `${SITE_URL}/${locale}/shop/${c.slug}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+      alternates: { languages: pairs(`/shop/${c.slug}`) },
+    })),
+  );
 
   const catalog = await getStoreCatalog('en');
   const products: MetadataRoute.Sitemap = catalog.flatMap((p) =>
@@ -26,5 +35,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  return [...home, ...products];
+  return [...home, ...categories, ...products];
 }
