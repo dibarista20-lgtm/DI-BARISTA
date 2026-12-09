@@ -21,7 +21,7 @@ export const LOCALE_META: Record<
 
 const en = {
   meta: {
-    title: 'DI BARISTA | Specialty Coffee Roastery in Cairo',
+    title: 'DI BARISTA Coffee | Specialty Coffee Roastery in Cairo',
     description:
       'Specialty coffee from Cairo: coffee capsules, coffee beans and grinded coffee, delivered across Egypt.',
   },
@@ -397,7 +397,7 @@ export type Dictionary = typeof en;
 
 const ar: Dictionary = {
   meta: {
-    title: 'دي باريستا | محمصة قهوة مختصة في القاهرة',
+    title: 'دي باريستا كوفي | محمصة قهوة مختصة في القاهرة',
     description:
       'قهوة مختصة من القاهرة: كبسولات قهوة، بن، وقهوة مطحونة، توصيل لكل مصر.',
   },

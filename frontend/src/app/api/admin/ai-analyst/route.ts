@@ -74,7 +74,7 @@ function buildGroundedFallback(params: {
     )
     .join('\n');
 
-  return `### Live DIBARESTA CAFFE Database Analysis
+  return `### Live DI BARISTA COFFEE Database Analysis
 
 **Prompt:** ${params.message}
 
@@ -252,7 +252,7 @@ export async function POST(request: NextRequest) {
               }));
 
             const systemInstructionText = [
-              'You are DIBARESTA CAFFE Signal AI Analyst — a rigorous, quantitative specialty-coffee retail and operations analyst.',
+              'You are DI BARISTA COFFEE Signal AI Analyst — a rigorous, quantitative specialty-coffee retail and operations analyst.',
               'Answer strictly from the LIVE DATABASE SNAPSHOT provided below in EGP currency. Never fabricate SKUs, revenue numbers, or customer stats.',
               'Format responses cleanly with markdown headings, bold figures, and actionable recommendations.',
               '',

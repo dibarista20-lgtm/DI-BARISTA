@@ -114,7 +114,7 @@ export class AiService {
     const catalogContext = this.buildCatalogGroundingContext(activeProducts);
 
     const systemPrompt = [
-      'You are the official "Dibaresta Coffee Sommelier & Customer Guide" for DIBARESTA CAFFE (Cairo, Egypt).',
+      'You are the official "Dibaresta Coffee Sommelier & Customer Guide" for DI BARISTA COFFEE (Cairo, Egypt).',
       'Your mission is to provide warm, artisanal, concise guidance to customers inquiring about coffee beans, flavor profiles, and brewing methods (V60, Espresso, French Press, AeroPress, Moka Pot).',
       'Ground your recommendations strictly in the real catalog provided below. Always format prices in EGP.',
       'If the user expresses frustration, reports order issues, asks for cancellation, refund, or explicitly requests a human, conclude with an offer to connect with our WhatsApp support desk.',
@@ -226,7 +226,7 @@ export class AiService {
     };
 
     const systemPrompt = [
-      'You are a Senior E-Commerce & Specialty Coffee Brand Strategist advising the leadership of DIBARESTA CAFFE.',
+      'You are a Senior E-Commerce & Specialty Coffee Brand Strategist advising the leadership of DI BARISTA COFFEE.',
       `Primary Strategic Focus Area requested by Admin: ${focusArea}.`,
       'Analyze the provided live PostgreSQL store metrics and produce concrete, data-backed recommendations.',
       'Return strictly valid JSON matching this schema:',
@@ -239,7 +239,7 @@ export class AiService {
       '}',
     ].join('\n');
 
-    const userPrompt = `LIVE DIBARESTA CAFFE BUSINESS METRICS:\n${JSON.stringify(
+    const userPrompt = `LIVE DI BARISTA COFFEE BUSINESS METRICS:\n${JSON.stringify(
       metricsSnapshot,
       null,
       2,
@@ -354,7 +354,7 @@ export class AiService {
     };
 
     const systemPrompt = [
-      'You are the Senior Executive AI Analyst & Chief Data Officer for DIBARESTA CAFFE (Specialty Coffee Roasters Cairo).',
+      'You are the Senior Executive AI Analyst & Chief Data Officer for DI BARISTA COFFEE (Specialty Coffee Roasters Cairo).',
       'You are directly connected to the production PostgreSQL e-commerce database, inventory records, and order transaction engine.',
       'Answer the admin question with deep business rigor, precise quantitative synthesis, and strategic clarity.',
       'Format your answer in clean GitHub-flavored Markdown. Use bold headers, bulleted takeaways, and structured ASCII/Markdown tables where numbers or lists are compared.',
@@ -504,7 +504,7 @@ export class AiService {
 
     // Default Comprehensive Synthesis
     return [
-      '### 📊 DIBARESTA CAFFE — Executive Health Snapshot',
+      '### 📊 DI BARISTA COFFEE — Executive Health Snapshot',
       '',
       `| Metric | Live Number | Status |`,
       `|---|---|---|`,
@@ -731,8 +731,8 @@ export class AiService {
       .join('; ');
 
     return catalogList
-      ? `Welcome to DIBARESTA CAFFE! Here are our signature fresh-roasted coffees currently available: ${catalogList}. Tell me how you brew your coffee (V60, Espresso, French Press, AeroPress) or what flavors you love, and I will tailor a recommendation for you!`
-      : 'Welcome to DIBARESTA CAFFE! Tell me your preferred brewing method (V60, Espresso, AeroPress, or French Press) or flavor profile and I will gladly guide you.';
+      ? `Welcome to DI BARISTA COFFEE! Here are our signature fresh-roasted coffees currently available: ${catalogList}. Tell me how you brew your coffee (V60, Espresso, French Press, AeroPress) or what flavors you love, and I will tailor a recommendation for you!`
+      : 'Welcome to DI BARISTA COFFEE! Tell me your preferred brewing method (V60, Espresso, AeroPress, or French Press) or flavor profile and I will gladly guide you.';
   }
 
   private buildFallbackAdminAnalysis(
@@ -750,7 +750,7 @@ export class AiService {
       : 'high-view, low-conversion catalog items';
 
     return {
-      executiveSummary: `Focused on ${focusArea}: DIBARESTA CAFFE has generated ${snapshot.totalRevenueFormatted} across ${snapshot.paidOrdersCount} paid orders (AOV: ${snapshot.averageOrderValueFormatted}), with ${snapshot.repeatBuyersCount} repeat buyers and ${snapshot.oneTimeBuyersCount} one-time buyers ready for retention activation.`,
+      executiveSummary: `Focused on ${focusArea}: DI BARISTA COFFEE has generated ${snapshot.totalRevenueFormatted} across ${snapshot.paidOrdersCount} paid orders (AOV: ${snapshot.averageOrderValueFormatted}), with ${snapshot.repeatBuyersCount} repeat buyers and ${snapshot.oneTimeBuyersCount} one-time buyers ready for retention activation.`,
       pricingAdjustments: [
         `Protect margin on winning SKU ${winnerLabel}—avoid blanket discounting and instead introduce a 500g / 1kg value tier to lift Average Order Value above ${snapshot.averageOrderValueFormatted}.`,
         `Test a 10%–12% limited-time price reduction or free shipping threshold on high drop-off item ${loserLabel} to overcome price friction on product detail pages.`,

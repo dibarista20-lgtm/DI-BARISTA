@@ -2,7 +2,7 @@
   "name": "dibaresta-caffe-backend",
   "version": "1.0.0",
   "description": "Production-grade Coffee E-Commerce Backend built with NestJS, MongoDB, Redis, and Paymob",
-  "author": "DIBARESTA CAFFE Engineering",
+  "author": "DI BARISTA COFFEE",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

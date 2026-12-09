@@ -32,7 +32,7 @@ export class EmailService {
   constructor(private readonly configService: ConfigService) {
     const appName = this.configService.get<string>(
       'APPLICATION_NAME',
-      'DIBARESTA CAFFE',
+      'DI BARISTA COFFEE',
     );
     const emailUser =
       this.configService.get<string>('EMAIL_APP') ||

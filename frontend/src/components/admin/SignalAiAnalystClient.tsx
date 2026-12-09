@@ -34,7 +34,7 @@ export function SignalAiAnalystClient() {
       id: "welcome-msg",
       role: "assistant",
       content:
-        "Connected to live DIBARESTA CAFFE MongoDB analytics, inventory, order, customer, and coupon collections. Ask any operational or financial question below.",
+        "Connected to live DI BARISTA COFFEE MongoDB analytics, inventory, order, customer, and coupon collections. Ask any operational or financial question below.",
       model: "gemini-2.5-flash · live DB context",
     },
   ]);

@@ -3,13 +3,24 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 ).replace(/\/+$/, '');
 
-export const SITE_NAME = 'DIBARESTA CAFFE';
+export const SITE_NAME = 'DI BARISTA COFFEE';
+
+/** Other spellings people type when searching for the brand (Organization.alternateName) */
+export const SITE_ALT_NAMES = ['DI BARISTA', 'Di Barista Coffee', 'DIBARESTA', 'دي باريستا', 'دي باريستا كوفي'];
 
 export const SITE_DESCRIPTION =
   'Specialty coffee from Cairo: coffee capsules, coffee beans and grinded coffee, delivered across Egypt.';
 
 export const SITE_KEYWORDS = [
+  'DI BARISTA',
+  'DI BARISTA coffee',
+  'دي باريستا',
   'specialty coffee Egypt',
+  'coffee roastery Cairo',
+  'Arabic coffee with cardamom',
+  'قهوة بالهيل',
+  'كبسولات قهوة',
+  'محمصة قهوة القاهرة',
   'coffee beans Cairo',
   'buy coffee online Egypt',
   'coffee capsules Egypt',

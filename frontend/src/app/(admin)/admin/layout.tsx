@@ -4,7 +4,7 @@ import { AdminPrefsProvider } from "@/lib/admin-i18n";
 
 export const metadata: Metadata = {
   title: { absolute: "Admin | DI BARISTA" },
-  description: "DIBARESTA CAFFE store management.",
+  description: "DI BARISTA COFFEE store management.",
   robots: { index: false, follow: false, nocache: true },
 };
 

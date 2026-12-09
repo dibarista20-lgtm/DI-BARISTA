@@ -405,7 +405,7 @@ export class PaymentService {
           }))
         : [
             {
-              name: `DIBARESTA CAFFE Order #${params.orderNumber}`,
+              name: `DI BARISTA COFFEE Order #${params.orderNumber}`,
               amount: amountCents,
               description: 'Specialty Coffee Order',
               quantity: 1,

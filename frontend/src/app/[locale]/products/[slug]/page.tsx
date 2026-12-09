@@ -39,7 +39,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description,
     alternates: {
       canonical: `/${locale}/products/${slug}`,
-      languages: { en: `/en/products/${slug}`, ar: `/ar/products/${slug}` },
+      languages: {
+        en: `/en/products/${slug}`,
+        ar: `/ar/products/${slug}`,
+        'x-default': `/en/products/${slug}`,
+      },
     },
     openGraph: {
       type: 'website',
@@ -71,7 +75,7 @@ async function ProductContent({ params }: Params) {
     name: product.name,
     image: product.images.map(absolute).filter(Boolean),
     description: product.description || product.notes,
-    brand: { '@type': 'Brand', name: 'DI BARISTA' },
+    brand: { '@type': 'Brand', name: SITE_NAME },
     offers: {
       '@type': 'Offer',
       url: `${SITE_URL}/${locale}/products/${product.slug}`,
@@ -82,11 +86,27 @@ async function ProductContent({ params }: Params) {
     },
   };
 
+  // Breadcrumb trail shown under the page link in Google results
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/${locale}` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: product.name,
+        item: `${SITE_URL}/${locale}/products/${product.slug}`,
+      },
+    ],
+  };
+
   return (
     <>
       <main id="main" className="pd-page" data-nav="page" data-stream>
         <RevealHere watch={product.slug} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbLd) }} />
         <ProductView product={product} locale={locale} />
 
         {related.length > 0 && (

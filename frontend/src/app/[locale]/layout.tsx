@@ -8,7 +8,7 @@ import {
   getDictionary,
   isLocale,
 } from '@/lib/i18n';
-import { SITE_NAME, SITE_URL, SITE_KEYWORDS, toJsonLd } from '@/lib/site';
+import { SITE_ALT_NAMES, SITE_NAME, SITE_URL, SITE_KEYWORDS, SOCIAL_LINKS, toJsonLd } from '@/lib/site';
 import { CartProvider } from '@/components/store/cart/CartProvider';
 import { CartDrawer } from '@/components/store/cart/CartDrawer';
 import { SearchDialog } from '@/components/store/search/SearchDialog';
@@ -111,11 +111,14 @@ const SITE_JSON_LD = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'Organization',
+      '@type': ['Organization', 'OnlineStore'],
       '@id': `${SITE_URL}/#organization`,
       name: SITE_NAME,
+      alternateName: SITE_ALT_NAMES,
       url: SITE_URL,
       logo: `${SITE_URL}/media/brand-mark.png`,
+      areaServed: { '@type': 'Country', name: 'Egypt' },
+      ...(SOCIAL_LINKS.length > 0 ? { sameAs: SOCIAL_LINKS.map((s) => s.url) } : {}),
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Cairo',
@@ -127,6 +130,7 @@ const SITE_JSON_LD = {
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
+      alternateName: SITE_ALT_NAMES,
       inLanguage: ['en', 'ar'],
       publisher: { '@id': `${SITE_URL}/#organization` },
     },

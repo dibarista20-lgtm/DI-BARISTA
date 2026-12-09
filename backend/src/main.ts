@@ -22,7 +22,7 @@ async function bootstrap(): Promise<void> {
   const port = Number(configService.get<number>('PORT', 3001));
   const appName = configService.get<string>(
     'APPLICATION_NAME',
-    'DIBARESTA CAFFE',
+    'DI BARISTA COFFEE',
   );
   const apiPrefix = configService.get<string>('API_PREFIX', 'api/v1');
 
