@@ -30,3 +30,6 @@ backend/uploads/
 
 # 3D logo work files (Blender, renders, frames)
 /3d/
+
+# ZIPs made for manual Hostinger uploads
+hostinger-upload/
