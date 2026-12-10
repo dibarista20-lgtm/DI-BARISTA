@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       canonical: `/${locale}${path}`,
       languages: { en: `/en${path}`, ar: `/ar${path}`, 'x-default': `/en${path}` },
     },
-    openGraph: { type: 'website', siteName: SITE_NAME, url: `/${locale}${path}`, title: t.metaTitle, description: t.intro },
+    openGraph: { type: 'website', siteName: SITE_NAME, url: `/${locale}${path}`, images: [`/${locale}/opengraph-image`], title: t.metaTitle, description: t.intro },
   };
 }
 

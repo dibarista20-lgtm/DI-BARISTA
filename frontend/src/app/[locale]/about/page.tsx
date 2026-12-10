@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       canonical: `/${locale}/about`,
       languages: { en: '/en/about', ar: '/ar/about', 'x-default': '/en/about' },
     },
-    openGraph: { type: 'website', siteName: SITE_NAME, url: `/${locale}/about`, title: t.info.about, description: t.info.aboutMeta },
+    openGraph: { type: 'website', siteName: SITE_NAME, url: `/${locale}/about`, images: [`/${locale}/opengraph-image`], title: t.info.about, description: t.info.aboutMeta },
   };
 }
 

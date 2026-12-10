@@ -59,8 +59,19 @@ function markdownHome(request: NextRequest): NextResponse | null {
   return NextResponse.rewrite(url, { request: { headers } });
 }
 
+/** One address for search engines: www.dibarista.com moves permanently to dibarista.com */
+function wwwRedirect(request: NextRequest): NextResponse | null {
+  const host = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '').split(',')[0].trim().toLowerCase();
+  if (!host.startsWith('www.')) return null;
+  const url = new URL(request.nextUrl.pathname + request.nextUrl.search, `https://${host.slice(4)}`);
+  return NextResponse.redirect(url, 301);
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  const www = wwwRedirect(request);
+  if (www) return www;
 
   const markdown = markdownHome(request);
   if (markdown) return markdown;
