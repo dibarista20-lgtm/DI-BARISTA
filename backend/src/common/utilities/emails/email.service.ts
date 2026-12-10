@@ -28,6 +28,8 @@ export class EmailService {
   private readonly defaultFrom: string;
   private readonly configured: boolean;
   private readonly adminInbox: string;
+  /** Where "contact us" messages go; falls back to the admin inbox */
+  private readonly contactInbox: string;
 
   constructor(private readonly configService: ConfigService) {
     const appName = this.configService.get<string>(
@@ -55,6 +57,7 @@ export class EmailService {
       this.configService.get<string>('ADMIN_NOTIFY_EMAIL') ||
       this.configService.get<string>('SUPER_ADMIN_EMAIL') ||
       emailUser;
+    this.contactInbox = this.configService.get<string>('CONTACT_NOTIFY_EMAIL') || this.adminInbox;
     if (!this.configured) {
       this.logger.warn('EMAIL_APP / EMAIL_APP_PASSWORD are not set: emails will be skipped');
     }
@@ -192,7 +195,7 @@ export class EmailService {
   }
 
   async notifyAdminNewMessage(msg: { email: string; message: string; locale?: string }): Promise<boolean> {
-    return this.send(this.adminInbox, EmailTemplates.adminNewMessage(msg));
+    return this.send(this.contactInbox, EmailTemplates.adminNewMessage(msg));
   }
 
   async sendGiftCard(
