@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -5,7 +6,7 @@ import { PageHeader } from '@/components/store/PageHeader';
 import { SiteFooter } from '@/components/store/SiteFooter';
 import { ProductTile } from '@/components/store/shop/ProductTile';
 import { RevealHere } from '@/components/store/motion/RevealHere';
-import { getDictionary, isLocale } from '@/lib/i18n';
+import { getDictionary, isLocale, type Locale } from '@/lib/i18n';
 import { SITE_NAME, SITE_URL, toJsonLd } from '@/lib/site';
 import { CATEGORY_PAGES, categoryPageBySlug, getStoreCatalog } from '@/lib/storefront-products';
 
@@ -33,13 +34,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function CategoryPage({ params }: Params) {
-  const { locale, category } = await params;
-  const page = categoryPageBySlug(category);
-  if (!isLocale(locale) || !page) notFound();
+/** The category's products and their structured data (needs the live catalog) */
+async function CategoryProducts({ locale, slug }: { locale: Locale; slug: string }) {
+  const page = categoryPageBySlug(slug)!;
   const dict = getDictionary(locale);
   const t = dict.category.pages[page.tab];
-
   const catalog = await getStoreCatalog(locale);
   const products = catalog.filter((p) => p.categorySlugs.includes(page.slug));
   const url = `${SITE_URL}/${locale}/shop/${page.slug}`;
@@ -79,10 +78,34 @@ export default async function CategoryPage({ params }: Params) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
+      {products.length === 0 ? (
+        <p className="shop-empty">{dict.shop.empty}</p>
+      ) : (
+        <ul className="shop-grid" data-reveal-group>
+          {products.map((product) => (
+            <li key={product.id}>
+            <ProductTile product={product} locale={locale} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+export default async function CategoryPage({ params }: Params) {
+  const { locale, category } = await params;
+  const page = categoryPageBySlug(category);
+  if (!isLocale(locale) || !page) notFound();
+  const dict = getDictionary(locale);
+  const t = dict.category.pages[page.tab];
+
+  return (
+    <>
       <PageHeader title={t.title} locale={locale} />
       <main id="main" className="category-page" data-nav="page">
         <RevealHere watch={page.slug} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
         <nav className="category-crumbs" aria-label="Breadcrumb">
           <Link href={`/${locale}`}>{dict.category.breadcrumbHome}</Link>
           <span aria-hidden="true"> / </span>
@@ -90,17 +113,10 @@ export default async function CategoryPage({ params }: Params) {
         </nav>
         <p className="category-intro">{t.intro}</p>
 
-        {products.length === 0 ? (
-          <p className="shop-empty">{dict.shop.empty}</p>
-        ) : (
-          <ul className="shop-grid" data-reveal-group>
-            {products.map((product) => (
-              <li key={product.id}>
-                <ProductTile product={product} locale={locale} />
-              </li>
-            ))}
-          </ul>
-        )}
+        {/* Products sit in Suspense so a build without the API streams them instead of failing */}
+        <Suspense fallback={null}>
+          <CategoryProducts locale={locale} slug={page.slug} />
+        </Suspense>
 
         <nav className="category-more" aria-label={dict.category.otherCategories}>
           <h2 className="footer-h ui-caps">{dict.category.otherCategories}</h2>

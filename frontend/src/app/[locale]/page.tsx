@@ -60,14 +60,20 @@ export default async function HomePage({
       <Suspense fallback={null}>
         <ProductsJsonLd locale={locale} />
       </Suspense>
-      <Hero locale={locale} />
+      {/* Product-driven sections sit in Suspense: if the API is down at build time their data is
+          short-lived and they stream in at request time instead of failing the prerender */}
+      <Suspense fallback={null}>
+        <Hero locale={locale} />
+      </Suspense>
       <main id="main" className="store-main">
         {/* searchParams is passed down un-awaited so only the grid waits for it (the rest stays static) */}
         <ShopSection locale={locale} searchParams={searchParams} />
         <RitualSection locale={locale} />
         <JournalSection locale={locale} />
         <MarqueeBand locale={locale} />
-        <ExploreSection locale={locale} />
+        <Suspense fallback={null}>
+          <ExploreSection locale={locale} />
+        </Suspense>
         <StorySection locale={locale} />
       </main>
       <SiteFooter locale={locale} />
