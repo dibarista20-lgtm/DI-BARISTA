@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { Public, RateLimit, Roles } from '../../common/decorators';
 import { PaginationQueryDto } from '../../common/dto';
-import { STAFF_ROLES } from '../../common/enums';
+import { ADMIN_ROLES, STAFF_ROLES } from '../../common/enums';
 import { AuthGuard, RolesGuard } from '../../common/guards';
 import { ParseIdPipe } from '../../common/pipes';
 import { ContactService } from './contact.service';
@@ -49,7 +49,7 @@ export class ContactController {
   }
 
   @Delete('messages/:id')
-  @Roles(...STAFF_ROLES)
+  @Roles(...ADMIN_ROLES)
   async remove(@Param('id', ParseIdPipe) id: string) {
     return this.contactService.remove(id);
   }

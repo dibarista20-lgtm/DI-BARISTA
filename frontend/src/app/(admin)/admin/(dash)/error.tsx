@@ -9,12 +9,12 @@ export default function DashboardError({ error, reset }: { error: Error & { dige
   return (
     <div className="adm-panel grid max-w-lg gap-3">
       <h1 className="text-xl font-bold">Something went wrong · حصلت مشكلة</h1>
-      <p className="text-sm text-[var(--muted-foreground)]">
+      <p className="text-sm text-muted">
         {error.message}
         {error.digest ? ` (Ref: ${error.digest})` : ""}
       </p>
       <div>
-        <button type="button" className="adm-btn" data-variant="primary" onClick={reset}>
+        <button type="button" className="ad-btn" data-variant="primary" onClick={reset}>
           Try again · حاول تاني
         </button>
       </div>

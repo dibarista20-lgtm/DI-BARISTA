@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsDateString, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 
 export class RangeQueryDto {
   @IsOptional()
@@ -81,4 +81,37 @@ export class AuditQueryDto {
   @IsString()
   @MaxLength(40)
   entity?: string;
+}
+
+const VISIT_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+/** POST /analytics/visit: one storefront page view, sent by the browser. */
+export class TrackVisitDto {
+  /** Random id the browser keeps (one per device/browser). */
+  @IsString()
+  @Matches(VISIT_ID)
+  visitorId!: string;
+
+  /** Random id for this tab's visit. */
+  @IsString()
+  @Matches(VISIT_ID)
+  sessionId!: string;
+
+  /** Page path without the language prefix, e.g. /products/ethiopia. */
+  @IsString()
+  @MaxLength(300)
+  @Matches(/^\//)
+  path!: string;
+
+  /** Where the visit came from (document.referrer of its first page). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  referrer?: string;
+
+  /** utm_source, or "facebook"/"google"/"tiktok" from a click id in the first URL. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  utm?: string;
 }

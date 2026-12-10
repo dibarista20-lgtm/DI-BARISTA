@@ -1,10 +1,26 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BarList, TrendChart, type TrendPoint } from "@/components/admin/charts";
-import { Empty, ErrorLine, METHOD_LABEL, PageTitle, Panel, Segmented, Skeleton, SkeletonRows, STATUS_LABEL } from "@/components/admin/kit";
+import { BarList, ColumnChart, TrendChart, type TrendPoint } from "@/components/admin/charts";
+import {
+  Avatar,
+  Empty,
+  ErrorLine,
+  METHOD_LABEL,
+  Meter,
+  PageTitle,
+  Panel,
+  Pill,
+  RangePicker,
+  STATUS_LABEL,
+  Segmented,
+  Skeleton,
+  SkeletonRows,
+  TableCard,
+  type RangeDays,
+} from "@/components/admin/kit";
 import { useAdmin } from "@/lib/admin-i18n";
 import { get } from "@/lib/admin/api";
 import { lastDays } from "@/lib/admin/range";
@@ -23,90 +39,77 @@ type Perf = {
   productId: string;
   name: string;
   nameAr: string | null;
+  imageUrl: string | null;
   views: number;
   sold: number;
   conversion: number;
   revenueCents: number;
   profitCents: number | null;
-  rating: number | null;
   returns: number;
   stock: number;
   hidden: boolean;
   deleted: boolean;
 };
 type SortKey = "revenue" | "sold" | "conversion" | "views" | "returns";
+type Group = "day" | "week" | "month";
 
-const WEEKDAY: Record<string, [string, string]> = {
-  "1": ["Monday", "الاتنين"],
-  "2": ["Tuesday", "التلات"],
-  "3": ["Wednesday", "الأربع"],
-  "4": ["Thursday", "الخميس"],
-  "5": ["Friday", "الجمعة"],
-  "6": ["Saturday", "السبت"],
-  "7": ["Sunday", "الحد"],
-};
+const LIFECYCLE: OrderStatus[] = ["PENDING_PAYMENT", "CONFIRMED", "PREPARING", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"];
+/** ISO weekday (1 = Monday … 7 = Sunday) */
+const WEEKDAY_EN = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+const groupsFor = (days: number): Group[] => (days <= 31 ? ["day", "week"] : days <= 120 ? ["day", "week", "month"] : ["week", "month"]);
+const defaultGroup = (days: number): Group => (days > 120 ? "month" : days > 31 ? "week" : "day");
 
 export default function AnalyticsPage() {
   const { t, money, num, pct, lang, dateOnly } = useAdmin();
-  const [days, setDays] = useState(30);
-  const [group, setGroup] = useState<"auto" | "day" | "week" | "month">("auto");
+  const [days, setDays] = useState<RangeDays>(30);
+  const [groupPick, setGroup] = useState<Group | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("revenue");
-  const [order, setOrder] = useState<"asc" | "desc">("desc");
   const range = useMemo(() => lastDays(days), [days]);
+  const groups = groupsFor(days);
+  const group = groupPick && groups.includes(groupPick) ? groupPick : defaultGroup(days);
 
+  const opts = { placeholderData: keepPreviousData };
   const trend = useQuery({
     queryKey: ["admin", "analytics", "trend", range, group],
     queryFn: () => get<{ granularity: string; points: TrendPoint[] }>("admin/analytics/sales-trend", { ...range, granularity: group }),
+    ...opts,
   });
-  const breakdown = useQuery({ queryKey: ["admin", "analytics", "breakdown", range], queryFn: () => get<Breakdown>("admin/analytics/breakdown", range) });
-  const customers = useQuery({ queryKey: ["admin", "analytics", "customers", range], queryFn: () => get<Customers>("admin/analytics/customers", { ...range, limit: 10 }) });
+  const breakdown = useQuery({ queryKey: ["admin", "analytics", "breakdown", range], queryFn: () => get<Breakdown>("admin/analytics/breakdown", range), ...opts });
+  const customers = useQuery({ queryKey: ["admin", "analytics", "customers", range], queryFn: () => get<Customers>("admin/analytics/customers", { ...range, limit: 10 }), ...opts });
   const perf = useQuery({
-    queryKey: ["admin", "analytics", "perf", range, sortBy, order],
-    queryFn: () => get<Perf[]>("admin/analytics/products-performance", { ...range, sortBy, order, limit: 100 }),
+    queryKey: ["admin", "analytics", "perf", range, sortBy],
+    queryFn: () => get<Perf[]>("admin/analytics/products-performance", { ...range, sortBy, order: "desc", limit: 100 }),
+    ...opts,
   });
-
-  const sortHeader = (key: SortKey, label: string) => (
-    <th className="adm-num" aria-sort={sortBy === key ? (order === "asc" ? "ascending" : "descending") : "none"}>
-      <button
-        type="button"
-        onClick={() => {
-          if (sortBy === key) setOrder(order === "asc" ? "desc" : "asc");
-          else (setSortBy(key), setOrder("desc"));
-        }}
-      >
-        {label} {sortBy === key ? (order === "asc" ? "↑" : "↓") : ""}
-      </button>
-    </th>
-  );
 
   const b = breakdown.data;
-  const bars = (rows: Slice[] | undefined, label: (s: Slice) => string, value: (s: Slice) => number, fmt: (n: number) => string, sub?: (s: Slice) => string) =>
-    !rows ? (
-      <SkeletonRows rows={4} />
-    ) : rows.length === 0 ? (
-      <Empty>{t("No sales in this period yet.")}</Empty>
-    ) : (
-      <BarList rows={rows.map((r) => ({ key: r.key, label: label(r), value: value(r), sub: sub?.(r) }))} format={fmt} />
-    );
+  const statusRows = LIFECYCLE.map((s) => b?.byStatus.find((r) => r.key === s)).filter(Boolean) as Slice[];
+  const statusTotal = statusRows.reduce((s, r) => s + r.orders, 0);
+  const weekdays = useMemo(() => {
+    // Columns in the local week order: Saturday first in Arabic (Egypt), Monday first in English.
+    const order = lang === "ar" ? [6, 7, 1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6, 7];
+    const fmt = (iso: number) => new Date(Date.UTC(2024, 0, iso)).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-EG", { weekday: "short", timeZone: "UTC" });
+    return order.map((d) => {
+      const row = b?.byWeekday.find((r) => Number(r.key) === d);
+      return { key: String(d), label: fmt(d), long: lang === "ar" ? fmt(d) : WEEKDAY_EN[d], orders: row?.orders ?? 0, cents: row?.cents ?? 0 };
+    });
+  }, [b, lang]);
+  const c = customers.data;
+  const split = c ? c.newCustomers + c.returningCustomers : 0;
+  const maxStock = Math.max(1, ...(perf.data ?? []).map((r) => r.stock));
+
+  const card = (title: string, body: React.ReactNode, note?: string) => (
+    <Panel title={title}>
+      {note ? <p className="-mt-1 mb-4 text-xs text-muted">{note}</p> : null}
+      {breakdown.isPending ? <SkeletonRows rows={4} /> : body}
+    </Panel>
+  );
 
   return (
     <>
-      <PageTitle
-        title={t("Analytics")}
-        aside={
-          <Segmented
-            label={t("Period")}
-            value={days}
-            onChange={setDays}
-            options={[
-              { value: 7, label: t("7 days") },
-              { value: 30, label: t("30 days") },
-              { value: 90, label: t("90 days") },
-              { value: 365, label: t("1 year") },
-            ]}
-          />
-        }
-      />
+      <PageTitle title={t("Analytics")} aside={<RangePicker value={days} onChange={setDays} />} />
+      <ErrorLine error={breakdown.error ?? customers.error} />
       <div className="grid gap-4">
         <Panel
           title={t("Sales over time")}
@@ -115,151 +118,258 @@ export default function AnalyticsPage() {
               label={t("Group by")}
               value={group}
               onChange={setGroup}
-              options={[
-                { value: "auto", label: t("Auto") },
-                { value: "day", label: t("Day") },
-                { value: "week", label: t("Week") },
-                { value: "month", label: t("Month") },
-              ]}
+              options={groups.map((g) => ({ value: g, label: t({ day: "Day", week: "Week", month: "Month" }[g]) }))}
             />
           }
         >
           {trend.isPending ? (
-            <Skeleton className="h-52 w-full" />
+            <Skeleton className="h-56 w-full" />
           ) : trend.error ? (
             <ErrorLine error={trend.error} />
-          ) : !trend.data?.points.length ? (
+          ) : !trend.data?.points.some((p) => p.revenueCents > 0) ? (
             <Empty>{t("No sales in this period yet.")}</Empty>
           ) : (
             <TrendChart points={trend.data.points} granularity={trend.data.granularity} />
           )}
         </Panel>
 
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-          <Panel title={t("Orders by status")}>
-            <p className="mb-3 text-xs text-[var(--muted-foreground)]">{t("Every order placed in the period, paid or not.")}</p>
-            {bars(b?.byStatus, (s) => t(STATUS_LABEL[s.key as OrderStatus] ?? s.key), (s) => s.orders, num)}
-          </Panel>
-          <Panel title={t("How customers pay")}>
-            {bars(b?.byMethod, (s) => t(METHOD_LABEL[s.key as PaymentMethod] ?? s.key), (s) => s.cents, money, (s) => pct(s.share))}
-          </Panel>
-          <Panel title={t("Sales by category")}>
-            {bars(b?.byCategory, (s) => (lang === "ar" && s.keyAr) || s.key, (s) => s.cents, money, (s) => pct(s.share))}
-          </Panel>
-          <Panel title={t("Where orders go")}>
-            {bars(b?.byGovernorate, (s) => s.key, (s) => s.orders, num)}
-          </Panel>
-          <Panel title={t("Busiest days")}>
-            {bars(b?.byWeekday, (s) => WEEKDAY[s.key]?.[lang === "ar" ? 1 : 0] ?? s.key, (s) => s.orders, num)}
-          </Panel>
-          <Panel title={t("Customers")}>
-            {customers.isPending ? (
-              <SkeletonRows rows={4} />
-            ) : customers.data ? (
-              <dl className="grid grid-cols-2 gap-4">
-                {[
-                  [t("New"), num(customers.data.newCustomers)],
-                  [t("Returning"), num(customers.data.returningCustomers)],
-                  [t("Came back to buy again"), pct(customers.data.repeatRate)],
-                  [t("Orders without an account"), pct(customers.data.guestShare)],
-                ].map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="text-xs text-[var(--muted-foreground)]">{k}</dt>
-                    <dd className="adm-kpi-value !text-xl">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {card(
+            t("Orders by status"),
+            !statusRows.length ? (
+              <Empty>{t("No orders in this period yet.")}</Empty>
             ) : (
-              <ErrorLine error={customers.error} />
-            )}
-          </Panel>
+              <BarList
+                caption={t("Orders by status")}
+                rows={statusRows.map((r) => ({
+                  key: r.key,
+                  label: t(STATUS_LABEL[r.key as OrderStatus] ?? r.key),
+                  value: r.orders,
+                  valueText: num(r.orders),
+                  sub: `${pct(statusTotal ? r.orders / statusTotal : 0)} · ${money(r.cents)}`,
+                }))}
+              />
+            ),
+            t("Every order placed in the period, paid or not."),
+          )}
+          {card(
+            t("How customers pay"),
+            !b?.byMethod.length ? (
+              <Empty>{t("No sales in this period yet.")}</Empty>
+            ) : (
+              <BarList
+                caption={t("How customers pay")}
+                rows={b.byMethod.map((r) => ({
+                  key: r.key,
+                  label: t(METHOD_LABEL[r.key as PaymentMethod] ?? r.key),
+                  value: r.cents,
+                  valueText: money(r.cents),
+                  sub: t("{n} orders · {p} of sales", { n: num(r.orders), p: pct(r.share) }),
+                }))}
+              />
+            ),
+          )}
         </div>
 
-        <Panel title={t("Top customers")}>
-          {customers.isPending ? (
-            <SkeletonRows rows={5} />
-          ) : !customers.data?.top.length ? (
-            <Empty>{t("No sales in this period yet.")}</Empty>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="adm-table">
+        <div className="grid gap-4 lg:grid-cols-3">
+          {card(
+            t("Sales by category"),
+            !b?.byCategory.length ? (
+              <Empty>{t("No sales in this period yet.")}</Empty>
+            ) : (
+              <BarList
+                caption={t("Sales by category")}
+                rows={b.byCategory.map((r) => ({
+                  key: r.key,
+                  label: (lang === "ar" && r.keyAr) || t(r.key),
+                  value: r.cents,
+                  valueText: money(r.cents),
+                  sub: t("{n} orders · {p}", { n: num(r.orders), p: pct(r.share) }),
+                }))}
+              />
+            ),
+          )}
+          {card(
+            t("Where orders go"),
+            !b?.byGovernorate.length ? (
+              <Empty>{t("No sales in this period yet.")}</Empty>
+            ) : (
+              <BarList
+                caption={t("Where orders go")}
+                rows={b.byGovernorate.map((r) => ({
+                  key: r.key,
+                  label: r.key === "null" ? t("Unknown") : r.key,
+                  value: r.orders,
+                  valueText: num(r.orders),
+                  sub: money(r.cents),
+                }))}
+              />
+            ),
+          )}
+          {card(
+            t("Busiest days"),
+            !weekdays.some((d) => d.orders) ? (
+              <Empty>{t("No sales in this period yet.")}</Empty>
+            ) : (
+              <ColumnChart
+                caption={t("Busiest days")}
+                height="h-36"
+                columns={weekdays.map((d) => ({ key: d.key, label: d.label, value: d.orders }))}
+                describe={(i) => t("{d}: {n} orders · {m}", { d: weekdays[i].long, n: num(weekdays[i].orders), m: money(weekdays[i].cents) })}
+              />
+            ),
+          )}
+        </div>
+
+        <h2 className="mt-4 text-sm font-semibold tracking-tight">{t("Customers")}</h2>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Panel>
+            {!c ? (
+              <SkeletonRows rows={3} />
+            ) : (
+              <div className="grid gap-5">
+                <div>
+                  <p className="text-xs text-muted">{t("Came back to buy again")}</p>
+                  <p className="mt-1 text-[clamp(1.25rem,1.9vw,1.6rem)] font-semibold tabular-nums">{pct(c.repeatRate)}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted">{t("Orders without an account")}</p>
+                  <p className="mt-1 text-[clamp(1.25rem,1.9vw,1.6rem)] font-semibold tabular-nums">{pct(c.guestShare)}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted">{t("New vs returning")}</p>
+                  <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-ink/10" aria-hidden>
+                    <div className="h-full bg-brand dark:bg-pale" style={{ width: `${split ? (c.newCustomers / split) * 100 : 0}%` }} />
+                    <div className="h-full bg-[#7b5cff]" style={{ width: `${split ? (c.returningCustomers / split) * 100 : 0}%` }} />
+                  </div>
+                  <p className="mt-2 flex justify-between text-xs tabular-nums">
+                    <span className="flex items-center gap-1.5">
+                      <span aria-hidden className="size-1.5 rounded-full bg-brand dark:bg-pale" />
+                      {t("{n} new", { n: num(c.newCustomers) })}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span aria-hidden className="size-1.5 rounded-full bg-[#7b5cff]" />
+                      {t("{n} returning", { n: num(c.returningCustomers) })}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            )}
+          </Panel>
+          <TableCard title={t("Top customers")} className="lg:col-span-2">
+            {customers.isPending ? (
+              <div className="p-5">
+                <SkeletonRows rows={5} />
+              </div>
+            ) : !c?.top.length ? (
+              <Empty>{t("No customers in this period yet.")}</Empty>
+            ) : (
+              <table className="ad-table">
                 <thead>
                   <tr>
                     <th>{t("Customer")}</th>
-                    <th className="adm-num">{t("Orders")}</th>
-                    <th className="adm-num">{t("Spent")}</th>
+                    <th className="text-end">{t("Orders")}</th>
+                    <th className="text-end">{t("Spent")}</th>
                     <th>{t("Last order")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {customers.data.top.map((c) => (
-                    <tr key={c.identifier}>
-                      <td className="adm-cell-title">
-                        <Link href={`/admin/customers/${encodeURIComponent(c.identifier)}`} className="hover:underline">
-                          {c.name || c.email}
-                        </Link>{" "}
-                        <span className="adm-chip" data-tone={c.hasAccount ? "green" : undefined}>
-                          {c.hasAccount ? t("Account") : t("Guest")}
-                        </span>
+                  {c.top.map((r) => (
+                    <tr key={r.identifier}>
+                      <td>
+                        <Link href={`/admin/customers/${encodeURIComponent(r.identifier)}`} className="flex items-center gap-2.5 hover:underline">
+                          <Avatar name={r.name || r.email} />
+                          <span className="min-w-0">
+                            <span className="block max-w-[14rem] truncate font-medium">{r.hasAccount ? r.name || r.email : r.email}</span>
+                            {!r.hasAccount ? (
+                              <Pill tone="muted" dot={false}>
+                                {t("Guest")}
+                              </Pill>
+                            ) : null}
+                          </span>
+                        </Link>
                       </td>
-                      <td data-label={t("Orders")} className="adm-num">{num(c.orders)}</td>
-                      <td data-label={t("Spent")} className="adm-num">{money(c.spentCents)}</td>
-                      <td data-label={t("Last order")}>{dateOnly(c.lastOrderAt)}</td>
+                      <td className="text-end tabular-nums">{num(r.orders)}</td>
+                      <td className="text-end font-semibold tabular-nums">{money(r.spentCents)}</td>
+                      <td className="whitespace-nowrap text-muted">{dateOnly(r.lastOrderAt)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
-          )}
-        </Panel>
+            )}
+          </TableCard>
+        </div>
 
-        <Panel title={t("Performance by piece")}>
-          <ErrorLine error={perf.error} />
+        <TableCard
+          title={t("Performance by piece")}
+          count={perf.data?.length}
+          actions={
+            <label className="flex items-center gap-2 text-xs text-muted">
+              {t("Sort by")}
+              <select className="ad-select !h-8 !w-auto" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)}>
+                <option value="revenue">{t("Revenue")}</option>
+                <option value="sold">{t("Sold")}</option>
+                <option value="conversion">{t("Conversion")}</option>
+                <option value="views">{t("Views")}</option>
+                <option value="returns">{t("Returns / cancels")}</option>
+              </select>
+            </label>
+          }
+        >
           {perf.isPending ? (
-            <SkeletonRows rows={8} />
+            <div className="p-5">
+              <SkeletonRows rows={6} />
+            </div>
+          ) : perf.error ? (
+            <div className="px-5">
+              <ErrorLine error={perf.error} />
+            </div>
           ) : !perf.data?.length ? (
             <Empty>{t("No products yet.")}</Empty>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="adm-table">
-                <thead>
-                  <tr>
-                    <th>{t("Piece")}</th>
-                    {sortHeader("views", t("Views"))}
-                    {sortHeader("sold", t("Sold"))}
-                    {sortHeader("conversion", t("Conversion"))}
-                    {sortHeader("revenue", t("Revenue"))}
-                    <th className="adm-num">{t("Est. profit")}</th>
-                    <th className="adm-num">{t("Rating")}</th>
-                    {sortHeader("returns", t("Returns / cancels"))}
-                    <th className="adm-num">{t("Stock")}</th>
+            <table className="ad-table">
+              <thead>
+                <tr>
+                  <th>{t("Piece")}</th>
+                  <th className="text-end">{t("Views")}</th>
+                  <th className="text-end">{t("Sold")}</th>
+                  <th className="text-end">{t("Conversion")}</th>
+                  <th className="text-end">{t("Revenue")}</th>
+                  <th className="text-end">{t("Est. profit")}</th>
+                  <th className="text-end">{t("Returns / cancels")}</th>
+                  <th>{t("Stock")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {perf.data.map((r) => (
+                  <tr key={r.productId}>
+                    <td>
+                      <Link href={`/admin/products/${r.productId}`} className="flex items-center gap-2.5 hover:underline">
+                        {r.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={r.imageUrl} alt="" className="size-9 shrink-0 rounded-md border border-ink/10 object-cover" loading="lazy" />
+                        ) : (
+                          <span aria-hidden className="size-9 shrink-0 rounded-md bg-ink/6" />
+                        )}
+                        <span className="max-w-[16rem] truncate">{(lang === "ar" && r.nameAr) || r.name}</span>
+                        {r.deleted ? <Pill tone="danger">{t("Deleted")}</Pill> : r.hidden ? <Pill tone="muted">{t("Hidden")}</Pill> : null}
+                      </Link>
+                    </td>
+                    <td className="text-end tabular-nums">{num(r.views)}</td>
+                    <td className="text-end tabular-nums">{num(r.sold)}</td>
+                    <td className="text-end tabular-nums">{r.views ? pct(r.conversion) : "—"}</td>
+                    <td className="text-end font-semibold tabular-nums">{money(r.revenueCents)}</td>
+                    <td className="text-end tabular-nums">{r.profitCents === null ? "—" : money(r.profitCents)}</td>
+                    <td className="text-end tabular-nums">{r.returns ? <span className="text-[#b02a26] dark:text-[#ff8f8a]">{num(r.returns)}</span> : "0"}</td>
+                    <td>
+                      <Meter value={r.stock} max={maxStock} label={r.stock <= 0 ? t("Sold out") : num(r.stock)} tone={r.stock <= 0 ? "danger" : r.stock <= 5 ? "warning" : "accent"} />
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {perf.data.map((r) => (
-                    <tr key={r.productId}>
-                      <td className="adm-cell-title">
-                        <Link href={`/admin/products/${r.productId}`} className="hover:underline">
-                          {(lang === "ar" && r.nameAr) || r.name}
-                        </Link>
-                        {r.hidden && !r.deleted ? <span className="adm-chip ms-2">{t("Hidden")}</span> : null}
-                        {r.deleted ? <span className="adm-chip ms-2" data-tone="red">{t("Deleted")}</span> : null}
-                      </td>
-                      <td data-label={t("Views")} className="adm-num">{num(r.views)}</td>
-                      <td data-label={t("Sold")} className="adm-num">{num(r.sold)}</td>
-                      <td data-label={t("Conversion")} className="adm-num">{r.views ? pct(r.conversion) : "—"}</td>
-                      <td data-label={t("Revenue")} className="adm-num">{money(r.revenueCents)}</td>
-                      <td data-label={t("Est. profit")} className="adm-num">{r.profitCents === null ? "—" : money(r.profitCents)}</td>
-                      <td data-label={t("Rating")} className="adm-num">{r.rating ?? "—"}</td>
-                      <td data-label={t("Returns / cancels")} className="adm-num">{num(r.returns)}</td>
-                      <td data-label={t("Stock")} className="adm-num">{num(r.stock)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           )}
-        </Panel>
+        </TableCard>
       </div>
     </>
   );

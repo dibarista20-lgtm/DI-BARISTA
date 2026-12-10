@@ -45,7 +45,7 @@ function CopyButton({ value }: { value: string }) {
   return (
     <button
       type="button"
-      className="adm-icon-btn !h-7 !w-7"
+      className="ad-btn-ghost !h-7 !px-1.5"
       aria-label={done ? t("Copied") : t("Copy")}
       onClick={() => navigator.clipboard.writeText(value).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)))}
     >
@@ -56,8 +56,8 @@ function CopyButton({ value }: { value: string }) {
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`flex justify-between gap-3 py-1.5 ${strong ? "border-t border-[var(--border)] pt-3 text-base font-bold" : "text-sm"}`}>
-      <span className={strong ? "" : "text-[var(--muted-foreground)]"}>{label}</span>
+    <div className={`flex justify-between gap-3 py-1.5 ${strong ? "border-t border-ink/10 pt-3 text-base font-bold" : "text-sm"}`}>
+      <span className={strong ? "" : "text-muted"}>{label}</span>
       <span className="tabular-nums">{value}</span>
     </div>
   );
@@ -117,7 +117,7 @@ export default function OrderDetailPage() {
 
   return (
     <>
-      <Link href="/admin/orders" className="mb-4 inline-flex items-center gap-2 text-sm text-[var(--muted-foreground)] hover:underline">
+      <Link href="/admin/orders" className="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:underline">
         <Back size={14} /> {t("All orders")}
       </Link>
       <PageTitle
@@ -126,7 +126,7 @@ export default function OrderDetailPage() {
         aside={
           <>
             <StatusBadge status={o.status} />
-            <a className="adm-btn" href={`/api/admin/v1/orders/${o.id}/invoice`} target="_blank" rel="noopener">
+            <a className="ad-btn" href={`/api/admin/v1/orders/${o.id}/invoice`} target="_blank" rel="noopener">
               <FileDown size={15} /> {t("Invoice PDF")}
             </a>
           </>
@@ -137,16 +137,24 @@ export default function OrderDetailPage() {
         {o.status === "CANCELLED" || o.status === "REFUNDED" ? (
           <p className="text-sm">
             {o.status === "CANCELLED" ? t("This order was cancelled.") : t("This order was refunded.")}{" "}
-            {o.cancelReason || o.refundReason ? <span className="text-[var(--muted-foreground)]">({o.cancelReason || o.refundReason})</span> : null}
+            {o.cancelReason || o.refundReason ? <span className="text-muted">({o.cancelReason || o.refundReason})</span> : null}
           </p>
         ) : (
-          <ol className="adm-steps">
-            {STEPS.map((s) => {
+          <ol className="grid grid-cols-4 gap-2">
+            {STEPS.map((s, i) => {
               const h = reached(s);
+              const done = !!h || i <= STEPS.indexOf(o.status);
+              const current = s === o.status;
               return (
-                <li key={s} className="adm-step" data-done={h || STEPS.indexOf(s) <= STEPS.indexOf(o.status) ? "" : undefined}>
-                  <strong>{t(STATUS_LABEL[s])}</strong>
-                  <span>{h ? date(h.createdAt) : "—"}</span>
+                <li key={s} className="min-w-0" aria-current={current ? "step" : undefined}>
+                  <div className={`h-1.5 rounded-full ${done ? "bg-brand dark:bg-pale" : "bg-ink/10"}`} aria-hidden />
+                  <p className={`mt-2 flex items-center gap-1.5 truncate text-xs ${current ? "font-semibold" : done ? "" : "text-muted"}`}>
+                    <span aria-hidden className={`grid size-4 shrink-0 place-items-center rounded-full text-[9px] font-bold ${done ? "bg-brand text-on-brand" : "border border-ink/20 text-muted"}`}>
+                      {done ? "✓" : i + 1}
+                    </span>
+                    {t(STATUS_LABEL[s])}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-muted tabular-nums">{h ? date(h.createdAt) : "—"}</p>
                 </li>
               );
             })}
@@ -154,9 +162,9 @@ export default function OrderDetailPage() {
         )}
       </Panel>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <div className="grid min-w-0 gap-4 xl:col-span-2">
-          <Panel title={t("Pieces")}>
+      <div className="grid gap-4 xl:grid-cols-[1fr_22rem]">
+        <div className="grid min-w-0 content-start gap-4">
+          <Panel title={t("Pieces")} action={<span className="text-xs text-muted tabular-nums">{o.items.reduce((n, i) => n + i.quantity, 0)}</span>}>
             <ul className="adm-list">
               {o.items.map((i) => (
                 <li key={i.id} className="adm-row">
@@ -168,11 +176,11 @@ export default function OrderDetailPage() {
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{(lang === "ar" && i.nameAr) || i.name}</p>
-                    <p className="text-xs text-[var(--muted-foreground)]">
+                    <p className="text-xs text-muted">
                       {[(lang === "ar" && i.variantLabelAr) || i.variantLabel, i.sku].filter(Boolean).join(" · ")}
                     </p>
                   </div>
-                  <span className="text-sm tabular-nums text-[var(--muted-foreground)]">
+                  <span className="text-sm tabular-nums text-muted">
                     {i.quantity} × {money(i.unitPriceCents)}
                   </span>
                   <span className="w-24 text-end font-semibold tabular-nums">{money(i.lineTotalCents)}</span>
@@ -192,11 +200,11 @@ export default function OrderDetailPage() {
 
           <Panel title={t("Update the order")}>
             {closed ? (
-              <p className="text-sm text-[var(--muted-foreground)]">{t("This order is closed. Nothing else to do.")}</p>
+              <p className="text-sm text-muted">{t("This order is closed. Nothing else to do.")}</p>
             ) : (
               <div className="grid gap-3">
                 <Field label={t("Note for the timeline (optional)")}>
-                  {(fid) => <input id={fid} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />}
+                  {(fid) => <input id={fid} className="ad-input" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />}
                 </Field>
                 <div className="flex flex-wrap gap-2">
                   {o.nextStatuses?.map((s) => (
@@ -215,14 +223,14 @@ export default function OrderDetailPage() {
                   ))}
                 </div>
                 {o.nextStatuses?.includes("CANCELLED") ? (
-                  <p className="text-xs text-[var(--muted-foreground)]">{t("Cancelling returns the pieces to stock.")}</p>
+                  <p className="text-xs text-muted">{t("Cancelling returns the pieces to stock.")}</p>
                 ) : null}
               </div>
             )}
             <StatusLine message={line?.msg} tone={line?.tone} />
 
             {isAdmin && o.canRefund ? (
-              <details className="mt-3 rounded-2xl border border-[var(--border)] p-4" open={refundOpen} onToggle={(e) => setRefundOpen((e.target as HTMLDetailsElement).open)}>
+              <details className="mt-3 rounded-xl border border-ink/10 p-4" open={refundOpen} onToggle={(e) => setRefundOpen((e.target as HTMLDetailsElement).open)}>
                 <summary className="cursor-pointer text-sm font-semibold">{t("Refund")}</summary>
                 <form
                   className="mt-3 grid gap-3"
@@ -243,7 +251,7 @@ export default function OrderDetailPage() {
                   <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={restock} onChange={(e) => setRestock(e.target.checked)} /> {t("Return the pieces to stock")}
                   </label>
-                  <p className="text-xs text-[var(--muted-foreground)]">
+                  <p className="text-xs text-muted">
                     {o.paymentMethod === "CASH_ON_DELIVERY"
                       ? t("Cash refunds are only recorded here. Hand the money back yourself.")
                       : t("The money goes back through Paymob to the customer's card or wallet.")}
@@ -262,11 +270,11 @@ export default function OrderDetailPage() {
             <ol className="grid gap-3">
               {[...(o.history ?? [])].reverse().map((h) => (
                 <li key={h.id} className="flex gap-3 text-sm">
-                  <span className="mt-1.5 h-2 w-2 flex-none rounded-full bg-[var(--primary)]" aria-hidden="true" />
+                  <span className="mt-1.5 h-2 w-2 flex-none rounded-full bg-brand" aria-hidden="true" />
                   <div className="min-w-0">
                     <p>
                       <StatusBadge status={h.toStatus} />{" "}
-                      <span className="text-[var(--muted-foreground)]">
+                      <span className="text-muted">
                         {date(h.createdAt)} · {h.by ? t("by {name}", { name: h.by.fullName }) : t("automatic")}
                       </span>
                     </p>
@@ -281,7 +289,7 @@ export default function OrderDetailPage() {
         <div className="grid min-w-0 content-start gap-4">
           <Panel title={t("Customer")}>
             <p className="font-semibold">{o.customerName}</p>
-            <p className="mb-3 text-xs text-[var(--muted-foreground)]">{o.hasAccount ? t("Has an account") : t("Guest checkout")}</p>
+            <p className="mb-3 text-xs text-muted">{o.hasAccount ? t("Has an account") : t("Guest checkout")}</p>
             <div className="grid gap-2 text-sm">
               <span className="flex items-center justify-between gap-2">
                 <a href={`mailto:${o.customerEmail}`} className="truncate hover:underline">
@@ -297,13 +305,13 @@ export default function OrderDetailPage() {
               </span>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a className="adm-btn" href={`mailto:${o.customerEmail}?subject=${encodeURIComponent(o.orderNumber)}`}>
+              <a className="ad-btn" href={`mailto:${o.customerEmail}?subject=${encodeURIComponent(o.orderNumber)}`}>
                 <Mail size={14} /> {t("Email")}
               </a>
-              <a className="adm-btn" href={`tel:${o.customerPhone}`}>
+              <a className="ad-btn" href={`tel:${o.customerPhone}`}>
                 <Phone size={14} /> {t("Call")}
               </a>
-              <a className="adm-btn" href={whatsapp(o.customerPhone)} target="_blank" rel="noopener">
+              <a className="ad-btn" href={whatsapp(o.customerPhone)} target="_blank" rel="noopener">
                 <MessageCircle size={14} /> WhatsApp
               </a>
             </div>
@@ -327,8 +335,8 @@ export default function OrderDetailPage() {
                 .join(" · ")}
             </p>
             {o.notes ? (
-              <p className="mt-3 rounded-xl bg-[var(--muted)] p-3 text-sm">
-                <strong className="block text-xs text-[var(--muted-foreground)]">{t("Customer notes")}</strong>
+              <p className="mt-3 rounded-xl bg-ink/6 p-3 text-sm">
+                <strong className="block text-xs text-muted">{t("Customer notes")}</strong>
                 {o.notes}
               </p>
             ) : null}
@@ -348,7 +356,7 @@ export default function OrderDetailPage() {
                       </span>
                       <span className="tabular-nums">{money(p.amountCents)}</span>
                     </div>
-                    <p className="text-xs text-[var(--muted-foreground)]">
+                    <p className="text-xs text-muted">
                       {date(p.createdAt)}
                       {p.refundedCents ? ` · ${t("Refunded")} ${money(p.refundedCents)}` : ""}
                       {p.failureReason ? ` · ${p.failureReason}` : ""}

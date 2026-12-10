@@ -1,127 +1,267 @@
-/* Fonts used by the admin dashboard (Linear Orbit) and AI analyst (Signal AI) */
-@import url("https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&family=Readex+Pro:wght@400;500;600;700&family=Archivo:wdth,wght@125,600;125,800&display=swap");
+/* Dashboard fonts: Archivo (body + display, variable width) and Readex Pro (Arabic). */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Readex+Pro:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
-/* Design System Imports */
-@import "../../styles/liquid-glass.css";
-@import "../../styles/linear-orbit.css";
+/* The AI analyst keeps its own look (self-contained under .theme-signal-ai). */
 @import "../../styles/signal-ai.css";
-@import "../../styles/admin-coffee.css";
 
-/* Tailwind v4 Theme Variables Mapping */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-signal: var(--signal);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --font-heading: var(--font-display);
-  --font-body: var(--font-sans);
-  --font-code: var(--font-mono);
-  --radius-ui-sm: var(--radius-sm);
-  --radius-ui-md: var(--radius-md);
-  --radius-ui-lg: var(--radius-lg);
-  --radius-ui-xl: var(--radius-xl);
+@custom-variant dark (&:where([data-admin-theme="dark"], [data-admin-theme="dark"] *));
+
+/*
+ * DI BARISTA dashboard colours. Text is a deep roast brown (the brand's own
+ * colour, not black) on a warm milk canvas; crema orange marks what is active
+ * or selected; the rail is roast brown. Night swaps to espresso surfaces.
+ */
+@theme {
+  --font-sans: "Archivo", "Readex Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo", "Arial Black", "Readex Pro", ui-sans-serif, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-brand: #f99d58; /* crema: primary fills, active states, bars */
+  --color-brand-deep: #e9853d; /* primary hover */
+  --color-pale: #fcc9a0; /* brand on dark backgrounds, chart bars at night */
+  --color-on-brand: #1a0f08; /* text on a brand fill */
+  --color-haze: #f3ede4; /* light text on the rail and tooltips */
+  --color-rail: #2b1e16; /* the side rail */
+  --color-graphite: #231a14; /* tooltips */
+  --color-night: #0c0907;
+
+  --color-canvas: #f3ede4;
+  --color-panel: #fbf8f3;
+  --color-ink: #3b2314; /* text and hairlines (used at 6–30 % for borders) */
+  --color-accent: #b4581a; /* brand-coloured text */
+  --color-muted: #7b6656;
+
+  --ease-float: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Base Global Styles */
-@layer base {
-  * {
-    box-sizing: border-box;
-  }
+[data-admin-theme="dark"] {
+  --color-canvas: #0c0907;
+  --color-panel: rgb(36 27 21 / 0.6);
+  --color-ink: #f6d9bf;
+  --color-accent: #fcc9a0;
+  --color-muted: #a8927f;
+  --color-rail: #120d0a;
+}
 
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    color-scheme: light;
+  }
+  html[data-admin-theme="dark"] {
+    color-scheme: dark;
+  }
   body {
-    background-color: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-sans);
-    font-size: var(--type-body-size);
-    line-height: var(--type-body-leading);
-    font-weight: var(--type-body-weight);
-    letter-spacing: var(--type-body-tracking);
-    min-height: 100vh;
     margin: 0;
-    padding: 0;
+    min-height: 100vh;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color var(--duration-fast, 140ms) var(--ease-standard, ease),
-                color var(--duration-fast, 140ms) var(--ease-standard, ease);
   }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
-    color: var(--foreground);
+  html[lang="ar"] body {
+    font-family: "Readex Pro", "Archivo", ui-sans-serif, sans-serif;
   }
-
-  code, kbd, samp, pre {
-    font-family: var(--font-mono);
-  }
-
   ::selection {
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--color-brand);
+    color: var(--color-on-brand);
   }
-
-  .container {
-    width: 100%;
-    max-width: var(--container-max);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
-
-  .section {
-    padding-block: var(--section-y);
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
-
-  .prose {
-    max-width: var(--measure);
-  }
-
-  /* Reveal Animations */
-  .reveal {
-    opacity: 0;
-    transform: translateY(var(--reveal-distance, 10px));
-    transition: opacity var(--duration-slow, 400ms) var(--ease-out, ease-out),
-                transform var(--duration-slow, 400ms) var(--ease-out, ease-out);
-    transition-delay: calc(var(--reveal-index, 0) * var(--reveal-stagger, 40ms));
-  }
-
-  .reveal.is-in {
-    opacity: 1;
-    transform: none;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .reveal {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       transition-duration: 0s !important;
       animation-duration: 0s !important;
       animation-iteration-count: 1 !important;
     }
   }
+}
+
+/* Dashboard rail: the section name slides out beside the icon on hover/focus. */
+@layer components {
+  .rail-tip {
+    position: absolute;
+    inset-inline-start: calc(100% + 14px);
+    top: 50%;
+    translate: 0 -50%;
+    white-space: nowrap;
+    border-radius: 0.5rem;
+    background: var(--color-graphite);
+    color: var(--color-haze);
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 50;
+  }
+  .rail-item:hover .rail-tip,
+  .rail-item:focus-visible .rail-tip {
+    opacity: 1;
+  }
+}
+
+/*
+ * Dashboard controls: one shape for every section (8px corners, 36px tall,
+ * hairline borders on the panel surface).
+ */
+@layer components {
+  .ad-title {
+    @apply text-[clamp(1.6rem,2.6vw,2.1rem)] leading-tight font-semibold tracking-tight [font-variation-settings:'wdth'_100,'wght'_650];
+  }
+  .ad-btn {
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-ink/12 bg-panel px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-ink/30 hover:bg-ink/5 disabled:pointer-events-none disabled:opacity-40 dark:border-white/10;
+  }
+  .ad-btn-primary {
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold whitespace-nowrap text-on-brand shadow-sm transition-colors hover:bg-brand-deep disabled:pointer-events-none disabled:opacity-40;
+  }
+  .ad-btn-danger {
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d1342f]/30 px-3.5 text-sm font-medium whitespace-nowrap text-[#b02a26] transition-colors hover:bg-[#d1342f]/8 disabled:pointer-events-none disabled:opacity-40 dark:text-[#ff8f8a];
+  }
+  .ad-btn-ghost {
+    @apply inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 text-sm whitespace-nowrap text-muted transition-colors hover:bg-ink/8 hover:text-ink disabled:pointer-events-none disabled:opacity-40;
+  }
+  .ad-btn-sm {
+    @apply h-8 px-3 text-xs;
+  }
+  .ad-input {
+    @apply h-9 w-full rounded-lg border border-ink/12 bg-panel px-3 text-sm text-ink transition-colors placeholder:text-muted hover:border-ink/25 focus:border-ink/50 focus:ring-2 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-[#d1342f] dark:border-white/10;
+  }
+  textarea.ad-input {
+    @apply h-auto py-2;
+  }
+  .ad-select {
+    @apply h-9 rounded-lg border border-ink/12 bg-panel ps-3 pe-8 text-sm text-ink transition-colors hover:border-ink/25 focus:border-ink/50 focus:ring-2 focus:ring-brand/25 focus:outline-none dark:border-white/10;
+  }
+  .ad-select option {
+    background: var(--color-canvas);
+  }
+  /* Segmented tabs (status filters, views): a tray with the chosen one raised. */
+  .ad-tabs {
+    @apply inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-ink/12 bg-panel p-1 [scrollbar-width:none] dark:border-white/10;
+  }
+  .ad-tab {
+    @apply inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm whitespace-nowrap text-ink/70 transition-colors hover:bg-ink/6 hover:text-ink;
+  }
+  .ad-tab[aria-selected="true"],
+  .ad-tab[aria-checked="true"],
+  .ad-tab[aria-pressed="true"] {
+    @apply bg-brand font-semibold text-on-brand hover:bg-brand hover:text-on-brand;
+  }
+  .ad-count {
+    @apply rounded-full bg-ink/8 px-1.5 text-[11px] font-medium tabular-nums;
+  }
+  .ad-tab[aria-selected="true"] .ad-count,
+  .ad-tab[aria-checked="true"] .ad-count,
+  .ad-tab[aria-pressed="true"] .ad-count {
+    @apply bg-on-brand/15;
+  }
+  /* Tables inside a card: muted header row, hairline rows, a hover tint. */
+  .ad-table {
+    @apply w-full text-sm;
+  }
+  .ad-table thead tr {
+    @apply border-b border-ink/10 text-xs text-muted dark:border-white/8;
+  }
+  .ad-table th {
+    @apply px-4 py-3 text-start font-normal whitespace-nowrap first:ps-5 last:pe-5;
+  }
+  .ad-table td {
+    @apply px-4 py-3 align-middle first:ps-5 last:pe-5;
+  }
+  .ad-table tbody tr {
+    @apply border-b border-ink/8 transition-colors last:border-0 hover:bg-ink/[0.035] dark:border-white/6;
+  }
+  .ad-label {
+    @apply mb-1.5 block text-xs font-medium text-muted;
+  }
+  .ad-mono {
+    @apply font-mono text-[0.8125rem] tracking-tight;
+  }
+  .ad-link {
+    @apply underline-offset-4 hover:underline;
+  }
+}
+
+/*
+ * Form controls inside the dashboard take the input look without a class, and
+ * a few older component names map onto the same shapes. :where() keeps these
+ * at zero specificity, so a utility class on the element always wins.
+ */
+@layer components {
+  #main :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"]), select) {
+    @apply h-9 w-full min-w-0 rounded-lg border border-ink/12 bg-panel px-3 text-sm text-ink transition-colors placeholder:text-muted hover:border-ink/25 focus:border-ink/50 focus:ring-2 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-[#d1342f] dark:border-white/10;
+  }
+  #main :where(textarea) {
+    @apply min-h-24 w-full min-w-0 rounded-lg border border-ink/12 bg-panel px-3 py-2 text-sm text-ink transition-colors placeholder:text-muted hover:border-ink/25 focus:border-ink/50 focus:ring-2 focus:ring-brand/25 focus:outline-none aria-[invalid=true]:border-[#d1342f] dark:border-white/10;
+  }
+  #main :where(input[type="checkbox"], input[type="radio"]) {
+    @apply size-4 accent-brand-deep dark:accent-pale;
+  }
+  #main :where(input[type="file"]) {
+    @apply text-sm text-muted file:me-3 file:h-8 file:cursor-pointer file:rounded-md file:border file:border-ink/15 file:bg-panel file:px-3 file:text-sm file:text-ink;
+  }
+  #main :where(input[type="color"]) {
+    @apply h-9 w-12 cursor-pointer rounded-md border border-ink/12 bg-panel p-1;
+  }
+
+  .adm-input { @apply h-9 w-full rounded-lg border border-ink/12 bg-panel px-3 text-sm; }
+  .adm-btn { @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-ink/12 bg-panel px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-ink/25 hover:bg-ink/4 disabled:pointer-events-none disabled:opacity-50 dark:border-white/10; }
+  .adm-btn[data-variant="primary"] { @apply border-transparent bg-brand text-on-brand shadow-sm hover:bg-brand-deep; }
+  .adm-btn[data-variant="ghost"] { @apply border-transparent bg-transparent text-muted hover:bg-ink/6 hover:text-ink; }
+  .adm-btn[data-variant="danger"] { @apply border-[#d1342f]/35 text-[#b02a26] hover:bg-[#d1342f]/8 dark:text-[#ff8f8a]; }
+  .adm-icon-btn { @apply inline-grid size-8 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-ink/8 hover:text-ink disabled:pointer-events-none disabled:opacity-40; }
+  .adm-chip { @apply inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-ink/6 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-muted; }
+  .adm-chip[data-tone="green"] { @apply border-[#1f9d55]/30 bg-[#1f9d55]/10 text-[#16773f] dark:text-[#7ee2a8]; }
+  .adm-chip[data-tone="amber"] { @apply border-[#f5b301]/35 bg-[#f5b301]/10 text-[#a87900] dark:text-[#ffd45c]; }
+  .adm-chip[data-tone="red"] { @apply border-[#d1342f]/30 bg-[#d1342f]/10 text-[#b02a26] dark:text-[#ff8f8a]; }
+  .adm-chip[data-tone="brand"] { @apply border-brand/40 bg-brand/15 text-accent; }
+  .adm-chip[data-tone="teal"] { @apply border-[#0ea5b7]/30 bg-[#0ea5b7]/10 text-[#08788a] dark:text-[#6fe3f0]; }
+  .adm-chip[data-tone="violet"] { @apply border-[#7b5cff]/30 bg-[#7b5cff]/10 text-[#5a3fe0] dark:text-[#b9a8ff]; }
+  .adm-list { @apply divide-y divide-ink/8 dark:divide-white/6; }
+  .adm-row { @apply flex min-w-0 items-center gap-3 py-3; }
+  .adm-thumb { @apply block size-12 shrink-0 rounded-lg border border-ink/10 bg-ink/6 object-cover dark:border-white/10; }
+  .adm-num { @apply text-end tabular-nums; }
+  .adm-mono { @apply font-mono text-xs; }
+  .adm-cell-title { @apply font-medium; }
+  .adm-table { @apply w-full text-sm; }
+  .adm-table thead th { @apply border-b border-ink/10 px-4 py-2.5 text-start text-xs font-medium whitespace-nowrap text-muted first:ps-5 last:pe-5 dark:border-white/8; }
+  .adm-table tbody td { @apply border-b border-ink/8 px-4 py-3 align-middle first:ps-5 last:pe-5 dark:border-white/6; }
+  .adm-table tbody tr:last-child td { @apply border-b-0; }
+  .adm-table tbody tr { @apply transition-colors hover:bg-ink/[0.035]; }
+  .adm-error { @apply text-sm text-[#b02a26] dark:text-[#ff8f8a]; }
+  .adm-field-error { @apply text-xs text-[#b02a26] dark:text-[#ff8f8a]; }
+  .adm-panel { @apply rounded-xl border border-ink/10 bg-panel p-4 sm:p-5 dark:border-white/8; }
+  .adm-dropzone { @apply grid place-items-center gap-2 rounded-xl border-2 border-dashed border-ink/20 p-6 text-center text-sm text-muted transition-colors hover:border-ink/40; }
+  .adm-dropzone[data-over] { @apply border-brand bg-brand/8; }
+}
+
+/* Older pages read these names; they point at the same tokens. The AI page sets its own. */
+:root {
+  --foreground: var(--color-ink);
+  --muted-foreground: var(--color-muted);
+  --border: color-mix(in oklab, var(--color-ink) 12%, transparent);
+  --card: var(--color-panel);
+  --muted: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  --accent: color-mix(in oklab, var(--color-brand) 12%, transparent);
+  --primary: var(--color-brand);
+  --background: var(--color-canvas);
+  --destructive: #d1342f;
+  --success: #1f9d55;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
 }

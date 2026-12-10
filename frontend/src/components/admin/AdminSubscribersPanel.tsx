@@ -72,7 +72,7 @@ export function AdminSubscribersPanel({ searchFilter }: { searchFilter: string }
           <h2 className="text-sm font-semibold flex items-center gap-2">
             <Mail className="h-4 w-4" /> {t("Newsletter subscribers")}
           </h2>
-          <p className="text-xs text-[var(--muted-foreground)] mt-1">
+          <p className="text-xs text-muted mt-1">
             {t("People who entered their email in “Subscribe now” on the store.")}
             {meta ? ` ${num(meta.totalDocs)} ${t("total")}.` : ""}
           </p>
@@ -92,7 +92,7 @@ export function AdminSubscribersPanel({ searchFilter }: { searchFilter: string }
         </div>
       </div>
 
-      {error && <p className="text-xs text-[var(--destructive)]">{error}</p>}
+      {error && <p className="text-xs text-[#b02a26] dark:text-[#ff8f8a]">{error}</p>}
 
       <div className="lo-card overflow-x-auto">
         <table className="lo-table">
@@ -108,11 +108,11 @@ export function AdminSubscribersPanel({ searchFilter }: { searchFilter: string }
           <tbody>
             {loading && rows.length === 0 ? (
               <tr>
-                <td colSpan={5} className="text-xs text-[var(--muted-foreground)]">{t("Loading…")}</td>
+                <td colSpan={5} className="text-xs text-muted">{t("Loading…")}</td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={5} className="text-xs text-[var(--muted-foreground)]">
+                <td colSpan={5} className="text-xs text-muted">
                   {t("No subscribers yet.")}
                 </td>
               </tr>
@@ -121,7 +121,7 @@ export function AdminSubscribersPanel({ searchFilter }: { searchFilter: string }
                 <tr key={r.id || r._id || r.email}>
                   <td className="font-mono text-xs">{r.email}</td>
                   <td className="font-mono text-xs uppercase">{r.locale}</td>
-                  <td className="font-mono text-xs text-[var(--muted-foreground)]">
+                  <td className="font-mono text-xs text-muted">
                     {date(r.createdAt)}
                   </td>
                   <td>
@@ -139,7 +139,7 @@ export function AdminSubscribersPanel({ searchFilter }: { searchFilter: string }
                       <button
                         type="button"
                         onClick={() => void remove(r)}
-                        className="lo-btn lo-btn-ghost h-7 px-2 text-xs text-[var(--destructive)]"
+                        className="lo-btn lo-btn-ghost h-7 px-2 text-xs text-[#b02a26] dark:text-[#ff8f8a]"
                         aria-label={`Remove ${r.email}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />

@@ -68,7 +68,7 @@ function Editor({
 
   return (
     <form
-      className="mt-3 grid gap-3 rounded-2xl border border-[var(--border)] p-4"
+      className="mt-3 grid gap-3 rounded-xl border border-ink/10 p-4"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate();
@@ -170,7 +170,7 @@ function Manager({ kind }: { kind: Kind }) {
                     {(lang === "ar" && c.nameAr) || c.name}
                     {!c.isActive ? <span className="adm-chip ms-2">{t("Hidden")}</span> : null}
                   </p>
-                  <p className="text-xs text-[var(--muted-foreground)]">
+                  <p className="text-xs text-muted">
                     /{c.slug} · {tn("{n} product|{n} products", c.productCount ?? 0)}
                   </p>
                 </div>

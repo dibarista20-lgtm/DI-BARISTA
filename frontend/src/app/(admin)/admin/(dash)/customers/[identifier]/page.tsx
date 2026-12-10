@@ -3,8 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Mail, MessageCircle, Phone } from "lucide-react";
-import { Empty, ErrorLine, PageTitle, Panel, SkeletonRows, StatusBadge } from "@/components/admin/kit";
+import { ArrowLeft, Mail, MessageCircle, Phone } from "lucide-react";
+import { Avatar, Empty, EmptyRow, ErrorLine, PageTitle, Panel, Pill, SkeletonRows, StatusBadge, TableCard } from "@/components/admin/kit";
 import { useAdmin } from "@/lib/admin-i18n";
 import { get } from "@/lib/admin/api";
 import type { OrderStatus } from "@/lib/admin/types";
@@ -40,80 +40,123 @@ export default function CustomerPage() {
   if (c.isPending) return <SkeletonRows rows={8} />;
   if (c.error || !c.data) return <ErrorLine error={c.error ?? "No customer with these details"} />;
   const d = c.data;
-  const kpis: Array<[string, string]> = [
-    [t("Orders"), num(d.orders)],
-    [t("Total spent"), money(d.spentCents)],
+  const kpis: Array<[string, string, string?]> = [
+    [t("Orders"), num(d.orders), t("Last order {d}", { d: dateOnly(d.lastOrderAt) })],
+    [t("Spent"), money(d.spentCents)],
     [t("Average order"), money(d.averageOrderCents)],
-    [t("Customer since"), dateOnly(d.since)],
-    [t("Last order"), dateOnly(d.lastOrderAt)],
-    [t("Loyalty points"), num(d.loyaltyPoints)],
+    [t("Points"), num(d.loyaltyPoints), t("Customer since {d}", { d: dateOnly(d.since) })],
   ];
   return (
     <>
-      <Link href="/admin/customers" className="mb-4 inline-block text-sm text-[var(--muted-foreground)] hover:underline">
-        {t("All customers")}
+      <Link href="/admin/customers" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+        <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden /> {t("All customers")}
       </Link>
       <PageTitle
-        title={d.name || d.email}
-        aside={<span className="adm-chip" data-tone={d.hasAccount ? "green" : undefined}>{d.hasAccount ? t("Account") : t("Guest")}</span>}
+        title={
+          <span className="flex items-center gap-3">
+            <Avatar name={d.name || d.email} className="!size-10 text-sm" />
+            {d.name || d.email}
+          </span>
+        }
+        aside={<Pill tone={d.hasAccount ? "success" : "muted"}>{d.hasAccount ? t("Account") : t("Guest")}</Pill>}
       />
-      <div className="mb-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-        {kpis.map(([label, value]) => (
-          <Panel key={label}>
-            <div className="adm-kpi">
-              <span className="adm-kpi-label">{label}</span>
-              <span className="adm-kpi-value !text-xl">{value}</span>
-            </div>
-          </Panel>
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {kpis.map(([label, value, sub]) => (
+          <div key={label} className="rounded-xl border border-ink/10 bg-panel p-4 dark:border-white/8">
+            <p className="text-xs text-muted">{label}</p>
+            <p className="mt-1 text-[clamp(1.25rem,1.9vw,1.6rem)] font-semibold tabular-nums">{value}</p>
+            {sub ? <p className="mt-0.5 text-[11px] text-muted">{sub}</p> : null}
+          </div>
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
+        <TableCard
+          title={t("Their orders")}
+          count={d.orderList.length}
+          actions={
+            <Link className="ad-link text-xs" href={`/admin/orders?customer=${encodeURIComponent(d.identifier)}`}>
+              {t("Open in Orders")}
+            </Link>
+          }
+        >
+          {d.orderList.length === 0 ? (
+            <EmptyRow>{t("No orders yet.")}</EmptyRow>
+          ) : (
+            <table className="ad-table">
+              <thead>
+                <tr>
+                  <th>{t("Order")}</th>
+                  <th>{t("Date")}</th>
+                  <th>{t("Status")}</th>
+                  <th className="text-end">{t("Total")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.orderList.map((o) => (
+                  <tr key={o.id}>
+                    <td>
+                      <Link href={`/admin/orders/${o.id}`} dir="ltr" className="ad-mono font-semibold hover:underline">
+                        {o.orderNumber}
+                      </Link>
+                    </td>
+                    <td className="whitespace-nowrap text-muted">{dateOnly(o.createdAt)}</td>
+                    <td>
+                      <StatusBadge status={o.status} />
+                    </td>
+                    <td className="text-end font-semibold tabular-nums">{money(o.totalCents)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </TableCard>
         <div className="grid content-start gap-4">
           <Panel title={t("Contact")}>
-            <p className="text-sm">{d.email}</p>
-            {d.phone ? <p className="text-sm" dir="ltr">{d.phone}</p> : null}
+            <p dir="ltr" className="truncate text-sm rtl:text-right">
+              {d.email}
+            </p>
+            {d.phone ? (
+              <p className="text-sm text-muted" dir="ltr">
+                {d.phone}
+              </p>
+            ) : null}
             <div className="mt-3 flex flex-wrap gap-2">
-              <a className="adm-btn" href={`mailto:${d.email}`}><Mail size={14} /> {t("Email")}</a>
-              {d.phone ? <a className="adm-btn" href={`tel:${d.phone}`}><Phone size={14} /> {t("Call")}</a> : null}
-              {d.phone ? <a className="adm-btn" href={wa(d.phone)} target="_blank" rel="noopener"><MessageCircle size={14} /> WhatsApp</a> : null}
+              <a className="ad-btn ad-btn-sm" href={`mailto:${d.email}`}>
+                <Mail className="size-3.5" aria-hidden /> {t("Email")}
+              </a>
+              {d.phone ? (
+                <a className="ad-btn ad-btn-sm" href={`tel:${d.phone}`}>
+                  <Phone className="size-3.5" aria-hidden /> {t("Call")}
+                </a>
+              ) : null}
+              {d.phone ? (
+                <a className="ad-btn ad-btn-sm" href={wa(d.phone)} target="_blank" rel="noopener">
+                  <MessageCircle className="size-3.5" aria-hidden /> WhatsApp
+                </a>
+              ) : null}
             </div>
           </Panel>
           <Panel title={t("Addresses")}>
-            {!d.hasAccount ? <p className="mb-2 text-xs text-[var(--muted-foreground)]">{t("Ordered as a guest, without an account")}</p> : null}
+            {!d.hasAccount ? <p className="mb-2 text-xs text-muted">{t("Ordered as a guest, without an account")}</p> : null}
             {d.addresses.length === 0 ? (
               <Empty>{t("No saved address.")}</Empty>
             ) : (
               <ul className="grid gap-2">
                 {d.addresses.map((a) => (
-                  <li key={a.id} className="rounded-xl border border-[var(--border)] p-3 text-sm">
-                    {[a.governorate, a.city].filter(Boolean).join(" · ")} — {a.street}
-                    {a.isDefault ? <span className="adm-chip ms-2" data-tone="brand">{t("Default")}</span> : null}
+                  <li key={a.id} className="rounded-lg border border-ink/10 p-3 text-sm dark:border-white/8">
+                    {[a.governorate, a.city].filter(Boolean).join(" · ")}
+                    <span className="block text-muted">{a.street}</span>
+                    {a.isDefault ? (
+                      <span className="mt-1.5 inline-block">
+                        <Pill tone="accent">{t("Default")}</Pill>
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>
             )}
           </Panel>
         </div>
-        <Panel
-          title={t("Their orders")}
-          className="xl:col-span-2"
-          action={<Link className="text-sm hover:underline" href={`/admin/orders?customer=${encodeURIComponent(d.identifier)}`}>{t("Open in Orders")}</Link>}
-        >
-          {d.orderList.length === 0 ? (
-            <Empty>{t("No orders yet.")}</Empty>
-          ) : (
-            <ul className="adm-list">
-              {d.orderList.map((o) => (
-                <li key={o.id} className="adm-row justify-between">
-                  <Link href={`/admin/orders/${o.id}`} className="adm-mono font-semibold hover:underline">{o.orderNumber}</Link>
-                  <span className="text-sm text-[var(--muted-foreground)]">{dateOnly(o.createdAt)}</span>
-                  <StatusBadge status={o.status} />
-                  <span className="w-24 text-end tabular-nums">{money(o.totalCents)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
       </div>
     </>
   );

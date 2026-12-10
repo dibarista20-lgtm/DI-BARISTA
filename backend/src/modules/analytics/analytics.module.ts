@@ -5,11 +5,13 @@ import { AdminService } from './admin.service';
 import { AdminController, AnalyticsController } from './analytics.controller';
 import { AnalyticsService } from './analytics.service';
 import { CustomersService } from './customers.service';
+import { VisitorsController } from './visitors.controller';
+import { VisitorsService } from './visitors.service';
 
 @Module({
   imports: [OrderModule, ProductModule],
-  controllers: [AnalyticsController, AdminController],
-  providers: [AnalyticsService, CustomersService, AdminService],
+  controllers: [AnalyticsController, AdminController, VisitorsController],
+  providers: [AnalyticsService, CustomersService, AdminService, VisitorsService],
   exports: [AnalyticsService],
 })
 export class AnalyticsModule {}

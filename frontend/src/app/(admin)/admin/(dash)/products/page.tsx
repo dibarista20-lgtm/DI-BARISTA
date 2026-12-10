@@ -3,9 +3,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { useIsAdmin } from "@/components/admin/session";
-import { ButtonLink, Empty, ErrorLine, Field, PageTitle, Pagination, Panel, Segmented, SkeletonRows } from "@/components/admin/kit";
+import { ButtonLink, EmptyRow, ErrorLine, Meter, PageTitle, Pagination, Pill, Segmented, SkeletonRows, TableCard } from "@/components/admin/kit";
 import { useAdmin } from "@/lib/admin-i18n";
 import { get, getPage } from "@/lib/admin/api";
 import type { Category, Product } from "@/lib/admin/types";
@@ -40,7 +40,7 @@ function ProductsInner() {
         title={t("Products")}
         aside={
           <>
-            <span className="text-sm text-[var(--muted-foreground)]">{tn("{n} product|{n} products", counts?.all ?? 0)}</span>
+            <span className="text-sm text-muted">{tn("{n} product|{n} products", counts?.all ?? 0)}</span>
             {isAdmin ? (
               <ButtonLink href="/admin/products/new" variant="primary">
                 <Plus size={15} /> {t("New product")}
@@ -49,89 +49,113 @@ function ProductsInner() {
           </>
         }
       />
-      <Panel className="mb-4">
-        <div className="grid gap-3 md:grid-cols-[auto_1fr_2fr] md:items-end">
-          <Segmented
-            label={t("Show")}
-            value={show}
-            onChange={(v) => url.set({ show: v === "all" ? null : v })}
-            options={[
-              { value: "all", label: `${t("All")} ${counts?.all ?? ""}` },
-              { value: "active", label: `${t("In the store")} ${counts?.active ?? ""}` },
-              { value: "hidden", label: `${t("Hidden")} ${counts?.hidden ?? ""}` },
-              { value: "deleted", label: `${t("Deleted")} ${counts?.deleted ?? ""}` },
-            ]}
-          />
-          <Field label={t("Category")}>
-            {(id) => (
-              <select id={id} value={query.categoryId} onChange={(e) => url.set({ category: e.target.value })}>
-                <option value="">{t("All categories")}</option>
-                {categories.data?.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {(lang === "ar" && c.nameAr) || c.name}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-          <Field label={t("Search")}>
-            {(id) => <input id={id} type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Name or SKU")} />}
-          </Field>
+      <ErrorLine error={products.error} />
+      <TableCard
+        title={t({ all: "All products", active: "In the store", hidden: "Hidden", deleted: "Deleted" }[show])}
+        count={products.data?.meta?.totalDocs}
+        toolbar={
+          <>
+            <Segmented
+              label={t("Show")}
+              value={show}
+              onChange={(v) => url.set({ show: v === "all" ? null : v })}
+              options={[
+                { value: "all", label: t("All"), count: counts?.all ?? 0 },
+                { value: "active", label: t("In the store"), count: counts?.active ?? 0 },
+                { value: "hidden", label: t("Hidden"), count: counts?.hidden ?? 0 },
+                { value: "deleted", label: t("Deleted"), count: counts?.deleted ?? 0 },
+              ]}
+            />
+            <div className="relative min-w-[12rem] flex-1">
+              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+              <input type="search" aria-label={t("Search")} className="ad-input ps-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Name or SKU")} />
+            </div>
+            <select aria-label={t("Category")} className="ad-select !w-auto" value={query.categoryId} onChange={(e) => url.set({ category: e.target.value })}>
+              <option value="">{t("All categories")}</option>
+              {categories.data?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {(lang === "ar" && c.nameAr) || c.name}
+                </option>
+              ))}
+            </select>
+          </>
+        }
+        footer={(products.data?.meta?.totalPages ?? 1) > 1 ? <Pagination page={page} totalPages={products.data?.meta?.totalPages ?? 1} onPage={(p) => url.set({ page: p })} /> : undefined}
+      >
+        <div className={`transition-opacity ${products.isFetching || url.pending ? "opacity-60" : ""}`} aria-busy={products.isFetching}>
+          {products.isPending ? (
+            <div className="p-5">
+              <SkeletonRows rows={8} />
+            </div>
+          ) : docs.length === 0 ? (
+            <EmptyRow>{t("No products match these filters.")}</EmptyRow>
+          ) : (
+            <table className="ad-table">
+              <thead>
+                <tr>
+                  <th>{t("Product")}</th>
+                  <th>{t("Category")}</th>
+                  <th className="text-end">{t("Price")}</th>
+                  <th>{t("Stock")}</th>
+                  <th>{t("State")}</th>
+                  <th>
+                    <span className="sr-only">{t("Edit")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {docs.map((p) => {
+                  const cat = typeof p.categoryId === "object" ? p.categoryId : null;
+                  const threshold = p.lowStockThreshold ?? 5;
+                  const low = p.stock <= threshold;
+                  return (
+                    <tr key={p.id}>
+                      <td>
+                        <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3 hover:underline">
+                          {p.imageUrls[0] ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={p.imageUrls[0]} alt="" className="size-10 shrink-0 rounded-lg border border-ink/10 object-cover" loading="lazy" />
+                          ) : (
+                            <span aria-hidden className="size-10 shrink-0 rounded-lg bg-ink/6" />
+                          )}
+                          <span className="min-w-0">
+                            <span className="block max-w-[18rem] truncate font-medium">{(lang === "ar" && p.nameAr) || p.name}</span>
+                            <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                              {p.variants?.length ? tn("{n} version|{n} versions", p.variants.length) : p.sku}
+                              {p.isFeatured ? <Pill tone="accent">{t("On the home page")}</Pill> : null}
+                            </span>
+                          </span>
+                        </Link>
+                      </td>
+                      <td className="text-muted">{cat ? (lang === "ar" && cat.nameAr) || cat.name : "—"}</td>
+                      <td className="text-end tabular-nums">
+                        <span className="block font-semibold">{money(p.finalPriceCents)}</span>
+                        {p.discountPercent > 0 ? <span className="text-xs text-muted line-through">{money(p.priceCents)}</span> : null}
+                      </td>
+                      <td>
+                        <Meter
+                          value={p.stock}
+                          max={Math.max(threshold * 4, p.stock, 1)}
+                          label={p.stock <= 0 ? t("Sold out") : low ? t("{n} · Low", { n: p.stock }) : String(p.stock)}
+                          tone={p.stock <= 0 ? "danger" : low ? "warning" : "accent"}
+                        />
+                      </td>
+                      <td>
+                        {p.isDeleted ? <Pill tone="danger">{t("Deleted")}</Pill> : p.isActive ? <Pill tone="success">{t("In the store")}</Pill> : <Pill tone="muted">{t("Hidden")}</Pill>}
+                      </td>
+                      <td className="text-end">
+                        <Link href={`/admin/products/${p.id}`} className="ad-btn ad-btn-sm">
+                          {t("Edit")}
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
-      </Panel>
-      <Panel>
-        <ErrorLine error={products.error} />
-        {products.isPending ? (
-          <SkeletonRows rows={8} />
-        ) : docs.length === 0 ? (
-          <Empty>{t("No products match these filters.")}</Empty>
-        ) : (
-          <ul className="adm-list" aria-busy={products.isFetching}>
-            {docs.map((p) => {
-              const cat = typeof p.categoryId === "object" ? p.categoryId : null;
-              const low = p.stock <= (p.lowStockThreshold ?? 5);
-              return (
-                <li key={p.id}>
-                  <Link href={`/admin/products/${p.id}`} className="adm-row flex-wrap hover:bg-[var(--accent)] sm:flex-nowrap">
-                    {p.imageUrls[0] ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={p.imageUrls[0]} alt="" className="adm-thumb" />
-                    ) : (
-                      <span className="adm-thumb" />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{p.name}</p>
-                      <p className="truncate text-xs text-[var(--muted-foreground)]">
-                        {[p.nameAr, cat ? (lang === "ar" && cat.nameAr) || cat.name : null, p.variants?.length ? tn("{n} version|{n} versions", p.variants.length) : null]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {p.isDeleted ? <span className="adm-chip" data-tone="red">{t("Deleted")}</span> : null}
-                        {!p.isActive && !p.isDeleted ? <span className="adm-chip">{t("Hidden")}</span> : null}
-                        {p.isFeatured ? <span className="adm-chip" data-tone="brand">{t("On the home page")}</span> : null}
-                      </div>
-                    </div>
-                    <div className="text-end">
-                      <p className="font-semibold tabular-nums">{money(p.finalPriceCents)}</p>
-                      {p.discountPercent > 0 ? <p className="text-xs text-[var(--muted-foreground)] line-through">{money(p.priceCents)}</p> : null}
-                    </div>
-                    <div className="w-28 text-end text-sm">
-                      <span className="tabular-nums">{t("{n} in stock", { n: p.stock })}</span>
-                      {p.stock <= 0 ? (
-                        <span className="adm-chip ms-1" data-tone="red">{t("Sold out")}</span>
-                      ) : low ? (
-                        <span className="adm-chip ms-1" data-tone="amber">{t("Low")}</span>
-                      ) : null}
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <Pagination page={page} totalPages={products.data?.meta?.totalPages ?? 1} onPage={(p) => url.set({ page: p })} />
-      </Panel>
+      </TableCard>
     </>
   );
 }

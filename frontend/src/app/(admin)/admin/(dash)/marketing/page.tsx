@@ -71,7 +71,7 @@ function CouponForm({ draft, onDone }: { draft: CouponDraft; onDone: (msg: strin
   });
   return (
     <form
-      className="mb-4 grid gap-3 rounded-2xl border border-[var(--border)] p-4"
+      className="mb-4 grid gap-3 rounded-xl border border-ink/10 p-4"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate();
@@ -129,7 +129,7 @@ function SendCoupon({ code, onDone }: { code: string; onDone: (msg: string) => v
     onError: (e) => setErr((e as Error).message),
   });
   return (
-    <div className="mt-2 grid gap-3 rounded-2xl border border-[var(--border)] p-4">
+    <div className="mt-2 grid gap-3 rounded-xl border border-ink/10 p-4">
       <Segmented
         label={t("Send to")}
         value={audience}
@@ -195,7 +195,7 @@ function Coupons() {
                     <span className="adm-chip" data-tone={STATE_TONE[c.state]}>{t(STATE_LABEL[c.state])}</span>
                     {c.source === "WHEEL" ? <span className="adm-chip">{t("Prize wheel")}</span> : null}
                   </p>
-                  <p className="text-xs text-[var(--muted-foreground)]">
+                  <p className="text-xs text-muted">
                     {c.discountType === "PERCENTAGE" ? `${c.discountValue}%` : money(c.discountValue)} ·{" "}
                     {c.usageLimit ? t("{u} of {l} used", { u: c.usedCount, l: c.usageLimit }) : t("{u} used", { u: c.usedCount })} · {dateOnly(c.startDate)} → {dateOnly(c.endDate)}
                     {c.note ? ` · ${c.note}` : ""}
@@ -278,7 +278,7 @@ function GiftCards() {
     <Panel title={t("Gift cards")} action={!open ? <Button onClick={() => setOpen(true)}><Plus size={14} /> {t("Issue a gift card")}</Button> : null}>
       {open ? (
         <form
-          className="mb-4 grid gap-3 rounded-2xl border border-[var(--border)] p-4 sm:grid-cols-2"
+          className="mb-4 grid gap-3 rounded-xl border border-ink/10 p-4 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
             issue.mutate();
@@ -308,7 +308,7 @@ function GiftCards() {
                   <span className="adm-mono font-semibold">{c.code ?? t("Waiting for payment")}</span>
                   <span className="adm-chip">{c.source === "ISSUED" ? t("Issued here") : t("Bought")}</span>
                 </p>
-                <p className="text-xs text-[var(--muted-foreground)]">
+                <p className="text-xs text-muted">
                   {t("{b} of {i}", { b: money(c.balanceCents), i: money(c.initialCents) })}
                   {c.recipientEmail ? ` · ${c.recipientEmail}` : ""}
                   {c.expiresAt ? ` · ${t("until {d}", { d: dateOnly(c.expiresAt) })}` : ""}
@@ -413,13 +413,13 @@ function WheelEditor() {
         <Field label={t("Pop-up delay (seconds)")}>{(id) => <input id={id} inputMode="numeric" value={w.popupDelaySeconds} onChange={(e) => setW({ ...w, popupDelaySeconds: Number(e.target.value) || 0 })} />}</Field>
         <Field label={t("Code valid for (days)")}>{(id) => <input id={id} inputMode="numeric" value={w.codeValidityDays} onChange={(e) => setW({ ...w, codeValidityDays: Number(e.target.value) || 1 })} />}</Field>
         <Field label={t("Minimum order for won codes (EGP)")}>{(id) => <input id={id} inputMode="decimal" value={toEgp(w.minOrderCents)} onChange={(e) => setW({ ...w, minOrderCents: toCents(e.target.value) ?? 0 })} />}</Field>
-        <div className="text-sm text-[var(--muted-foreground)] sm:self-end">{t("Round {n}", { n: w.round })}</div>
+        <div className="text-sm text-muted sm:self-end">{t("Round {n}", { n: w.round })}</div>
       </div>
 
       <h3 className="mt-5 mb-2 text-sm font-semibold">{t("Slices")}</h3>
       <ul className="grid gap-2">
         {w.slices.map((s, i) => (
-          <li key={i} className="grid gap-2 rounded-xl border border-[var(--border)] p-3 sm:grid-cols-[1fr_1fr_8rem_6rem_5rem_auto_auto] sm:items-center">
+          <li key={i} className="grid gap-2 rounded-xl border border-ink/10 p-3 sm:grid-cols-[1fr_1fr_8rem_6rem_5rem_auto_auto] sm:items-center">
             <input className="adm-input" aria-label={t("Label (English)")} value={s.labelEn} onChange={(e) => setSlice(i, { labelEn: e.target.value })} />
             <input className="adm-input" dir="rtl" aria-label={t("Label (Arabic)")} value={s.labelAr} onChange={(e) => setSlice(i, { labelAr: e.target.value })} />
             <select className="adm-input" aria-label={t("Prize")} value={s.prize} onChange={(e) => setSlice(i, { prize: e.target.value as Slice["prize"] })}>
@@ -436,7 +436,7 @@ function WheelEditor() {
               onChange={(e) => setSlice(i, { value: s.prize === "amount" ? toCents(e.target.value) ?? 0 : Number(e.target.value) || 0 })}
             />
             <input className="adm-input" inputMode="numeric" aria-label={t("Weight")} value={s.weight} onChange={(e) => setSlice(i, { weight: Number(e.target.value) || 0 })} />
-            <span className="text-xs tabular-nums text-[var(--muted-foreground)]">{totalWeight ? `${Math.round((Math.max(0, s.weight) / totalWeight) * 100)}%` : "—"}</span>
+            <span className="text-xs tabular-nums text-muted">{totalWeight ? `${Math.round((Math.max(0, s.weight) / totalWeight) * 100)}%` : "—"}</span>
             <button type="button" className="adm-icon-btn" aria-label={t("Remove slice")} disabled={w.slices.length <= 2} onClick={() => setW({ ...w, slices: w.slices.filter((_, j) => j !== i) })}>
               <Trash2 size={14} />
             </button>
@@ -448,7 +448,7 @@ function WheelEditor() {
       </Button>
 
       <h3 className="mt-5 mb-2 text-sm font-semibold">{t("Chosen winners")}</h3>
-      <p className="mb-2 text-xs text-[var(--muted-foreground)]">{t("An email in this list always lands on the slice you pick.")}</p>
+      <p className="mb-2 text-xs text-muted">{t("An email in this list always lands on the slice you pick.")}</p>
       <ul className="grid gap-1 text-sm">
         {w.chosenWinners.map((cw, i) => (
           <li key={i} className="flex items-center justify-between gap-2">
@@ -511,14 +511,12 @@ export default function MarketingPage() {
       <PageTitle title={t("Marketing")} />
       <div className="grid gap-4">
         <div className="grid gap-4 xl:grid-cols-2">
-          <Coupons />
-          <GiftCards />
-        </div>
-        <div className="grid gap-4 xl:grid-cols-2">
           <MarqueeEditor settingKey="marquee.top" title={t("Scrolling text above the menu")} />
           <MarqueeEditor settingKey="marquee.band" title={t("Scrolling band after the home-page pieces")} />
         </div>
         <WheelEditor />
+        <Coupons />
+        <GiftCards />
         <Panel title={t("Newsletter subscribers")}>
           <AdminSubscribersPanel searchFilter="" />
         </Panel>

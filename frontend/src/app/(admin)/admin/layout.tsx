@@ -15,7 +15,7 @@ export default function AdminLayout({
 }) {
   return (
     <AdminPrefsProvider>
-      <div className="theme-linear-orbit admin-coffee min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased transition-colors duration-150">
+      <div className="min-h-screen bg-canvas text-ink antialiased">
         {children}
       </div>
     </AdminPrefsProvider>

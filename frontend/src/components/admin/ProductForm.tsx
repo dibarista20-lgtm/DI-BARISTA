@@ -104,7 +104,7 @@ function Versions({ product, onChange }: { product: Product; onChange: (p: Produ
   });
   return (
     <Panel title={t("Versions")}>
-      <p className="mb-3 text-sm text-[var(--muted-foreground)]">
+      <p className="mb-3 text-sm text-muted">
         {t("For sizes, finishes or packs. Leave a version's stock empty to share the product's stock.")}
       </p>
       {product.variants?.length ? (
@@ -336,7 +336,7 @@ export function ProductForm({ product }: { product?: Product }) {
           </Panel>
 
           <Panel title={t("Arabic version")}>
-            <p className="mb-3 text-sm text-[var(--muted-foreground)]">{t("Leave empty and the English text is used there.")}</p>
+            <p className="mb-3 text-sm text-muted">{t("Leave empty and the English text is used there.")}</p>
             <div className="grid gap-3" dir="rtl">
               <Field label={t("Arabic name")}>{(id) => <input id={id} value={f.nameAr} onChange={set("nameAr")} />}</Field>
               <Field label={t("Arabic short description")}>{(id) => <input id={id} maxLength={240} value={f.shortDescriptionAr} onChange={set("shortDescriptionAr")} />}</Field>
@@ -344,20 +344,20 @@ export function ProductForm({ product }: { product?: Product }) {
             </div>
           </Panel>
 
-          <Panel title={t("Photos")} action={<span className="text-xs text-[var(--muted-foreground)]">{visible.length}/{MAX_PHOTOS}</span>}>
-            <p className="mb-3 text-sm text-[var(--muted-foreground)]">{t("JPG, PNG, WebP or AVIF, up to 5 MB each. The first photo is the cover.")}</p>
+          <Panel title={t("Photos")} action={<span className="text-xs text-muted">{visible.length}/{MAX_PHOTOS}</span>}>
+            <p className="mb-3 text-sm text-muted">{t("JPG, PNG, WebP or AVIF, up to 5 MB each. The first photo is the cover.")}</p>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {photos.map((p) => {
                 const index = visible.findIndex((v) => v.key === p.key);
                 return (
-                  <li key={p.key} className={`relative overflow-hidden rounded-2xl border border-[var(--border)] ${p.removed ? "opacity-40" : ""}`}>
+                  <li key={p.key} className={`relative overflow-hidden rounded-xl border border-ink/10 ${p.removed ? "opacity-40" : ""}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.url} alt="" className="aspect-square w-full object-cover" />
                     <div className="absolute start-2 top-2 flex gap-1">
-                      {index === 0 && !p.removed ? <span className="adm-chip bg-[var(--card)]" data-tone="brand">{t("Cover")}</span> : null}
-                      {p.file ? <span className="adm-chip bg-[var(--card)]">{t("New")}</span> : null}
+                      {index === 0 && !p.removed ? <span className="adm-chip bg-panel" data-tone="brand">{t("Cover")}</span> : null}
+                      {p.file ? <span className="adm-chip bg-panel">{t("New")}</span> : null}
                     </div>
-                    <div className="flex flex-wrap justify-center gap-1 bg-[var(--card)] p-2">
+                    <div className="flex flex-wrap justify-center gap-1 bg-panel p-2">
                       {p.removed ? (
                         <button type="button" className="adm-btn !min-h-8 !px-3 !text-xs" onClick={() => setPhotos((l) => l.map((x) => (x.key === p.key ? { ...x, removed: false } : x)))}>
                           <Undo2 size={13} /> {t("Keep photo")}
@@ -424,7 +424,7 @@ export function ProductForm({ product }: { product?: Product }) {
                   {product ? (save.isPending ? t("Saving…") : t("Save")) : t("Create")}
                 </Button>
                 {product ? (
-                  <Link className="adm-btn" href={`/${lang}/products/${current?.slug ?? product.slug}`} target="_blank" rel="noopener">
+                  <Link className="ad-btn" href={`/${lang}/products/${current?.slug ?? product.slug}`} target="_blank" rel="noopener">
                     <ExternalLink size={14} /> {t("View in store")}
                   </Link>
                 ) : null}

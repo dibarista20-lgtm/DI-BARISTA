@@ -9,7 +9,7 @@ export default function NewProductPage() {
   const { t } = useAdmin();
   return (
     <>
-      <Link href="/admin/products" className="mb-4 inline-block text-sm text-[var(--muted-foreground)] hover:underline">
+      <Link href="/admin/products" className="mb-4 inline-block text-sm text-muted hover:underline">
         {t("All products")}
       </Link>
       <PageTitle title={t("New product")} />

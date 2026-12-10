@@ -242,14 +242,26 @@ export class AnalyticsService {
             ? 'week'
             : 'month';
     const unit = Prisma.raw(`'${granularity}'`);
+    const step = Prisma.raw(`'1 ${granularity}'`);
+    // One row per period in the range, empty periods included (0 revenue, 0 orders).
     const rows = await this.prisma.$queryRaw<Array<{ bucket: Date; revenue: unknown; orders: unknown }>>`
-      SELECT date_trunc(${unit}, ${LOCAL}) AS bucket,
-        COALESCE(SUM("totalCents" - "refundedCents"), 0) AS revenue,
-        COUNT(*) AS orders
-      FROM orders
-      WHERE "deletedAt" IS NULL AND status IN (${SOLD})
-        AND "createdAt" >= ${range.from} AND "createdAt" <= ${range.to}
-      GROUP BY 1 ORDER BY 1`;
+      WITH series AS (
+        SELECT generate_series(
+          date_trunc(${unit}, (${range.from}::timestamp AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}),
+          date_trunc(${unit}, (${range.to}::timestamp AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}),
+          ${step}::interval) AS bucket
+      ), sold AS (
+        SELECT date_trunc(${unit}, ${LOCAL}) AS bucket,
+          COALESCE(SUM("totalCents" - "refundedCents"), 0) AS revenue,
+          COUNT(*) AS orders
+        FROM orders
+        WHERE "deletedAt" IS NULL AND status IN (${SOLD})
+          AND "createdAt" >= ${range.from} AND "createdAt" <= ${range.to}
+        GROUP BY 1
+      )
+      SELECT s.bucket, COALESCE(d.revenue, 0) AS revenue, COALESCE(d.orders, 0) AS orders
+      FROM series s LEFT JOIN sold d ON d.bucket = s.bucket
+      ORDER BY 1`;
     return {
       granularity,
       points: rows.map((r) => ({

@@ -15,7 +15,7 @@ export default function EditProductPage() {
   const product = useQuery({ queryKey: ["admin", "products", "detail", id], queryFn: () => get<Product>(`products/admin/${id}`) });
   return (
     <>
-      <Link href="/admin/products" className="mb-4 inline-block text-sm text-[var(--muted-foreground)] hover:underline">
+      <Link href="/admin/products" className="mb-4 inline-block text-sm text-muted hover:underline">
         {t("All products")}
       </Link>
       {product.isPending ? (

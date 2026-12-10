@@ -635,3 +635,26 @@ model NotificationDevice {
   @@index([audience])
   @@map("notification_devices")
 }
+
+/// One storefront page view, for the dashboard's Visitors page. Visitors are
+/// counted by a random id the browser keeps; a session is one tab's visit.
+/// No IP address is stored.
+model SiteVisit {
+  id        String   @id @default(cuid())
+  visitorId String
+  sessionId String
+  userId    String?
+  path      String
+  referrer  String?
+  source    String
+  device    String
+  browser   String?
+  os        String?
+  country   String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([visitorId])
+  @@index([sessionId])
+  @@map("site_visits")
+}

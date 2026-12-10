@@ -50,7 +50,7 @@ function Zones() {
   });
   return (
     <Panel title={t("Delivery zones")}>
-      <p className="mb-3 text-sm text-[var(--muted-foreground)]">{t("Customers in a governorate without an active zone can't check out.")}</p>
+      <p className="mb-3 text-sm text-muted">{t("Customers in a governorate without an active zone can't check out.")}</p>
       <ErrorLine error={zones.error} />
       {zones.isPending ? (
         <SkeletonRows rows={6} />
@@ -219,9 +219,9 @@ export default function StorePage() {
   return (
     <>
       <PageTitle title={t("Store")} />
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Settings />
+      <div className="grid gap-4">
         <Zones />
+        <Settings />
       </div>
     </>
   );

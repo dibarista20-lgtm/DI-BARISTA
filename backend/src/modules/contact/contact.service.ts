@@ -45,9 +45,10 @@ export class ContactService {
     return { message: 'Message received' };
   }
 
-  async findAll(query: PaginationQueryDto & { status?: string; unread?: string }) {
+  async findAll(query: PaginationQueryDto & { status?: string; unread?: string; read?: string }) {
     const where: Prisma.ContactMessageWhereInput = { deletedAt: null };
     if (query.unread === '1' || query.unread === 'true') where.status = ContactStatus.NEW;
+    else if (query.read === '1' || query.read === 'true') where.status = { not: ContactStatus.NEW };
     else if (query.status && (Object.values(ContactStatus) as string[]).includes(query.status)) {
       where.status = query.status as ContactStatus;
     }

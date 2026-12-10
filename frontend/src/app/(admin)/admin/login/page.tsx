@@ -59,8 +59,8 @@ function AdminLoginForm() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/media/brand-mark.png" alt="" width={34} height={34} className="h-[34px] w-[34px]" />
               <div>
-                <div className="admin-wordmark text-sm text-[var(--foreground)]">DI BARISTA</div>
-                <div className="text-[11px] text-[var(--muted-foreground)]">{t("Admin sign in")}</div>
+                <div className="admin-wordmark text-sm text-ink">DI BARISTA</div>
+                <div className="text-[11px] text-muted">{t("Admin sign in")}</div>
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -83,13 +83,13 @@ function AdminLoginForm() {
             </div>
           </div>
 
-          <p className="text-xs text-[var(--muted-foreground)]">
+          <p className="text-xs text-muted">
             {t("Sign in to manage orders, products and customers.")}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="admin-email" className="text-xs text-[var(--muted-foreground)] block">
+              <label htmlFor="admin-email" className="text-xs text-muted block">
                 {t("Email")}
               </label>
               <input
@@ -105,7 +105,7 @@ function AdminLoginForm() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="admin-password" className="text-xs text-[var(--muted-foreground)] block">
+              <label htmlFor="admin-password" className="text-xs text-muted block">
                 {t("Password")}
               </label>
               <input
@@ -121,7 +121,7 @@ function AdminLoginForm() {
             </div>
 
             {error && (
-              <div className="p-2.5 rounded border border-[var(--destructive)]/40 bg-[var(--destructive)]/10 text-xs text-[var(--destructive)]">
+              <div className="p-2.5 rounded border border-[var(--destructive)]/40 bg-[var(--destructive)]/10 text-xs text-[#b02a26] dark:text-[#ff8f8a]">
                 {t(error)}
               </div>
             )}
@@ -136,8 +136,8 @@ function AdminLoginForm() {
             </button>
           </form>
 
-          <div className="pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
-            <Link href={`/${lang}`} className="hover:text-[var(--foreground)]">
+          <div className="pt-3 border-t border-ink/10 text-xs text-muted">
+            <Link href={`/${lang}`} className="hover:text-ink">
               {t("Back to the store")}
             </Link>
           </div>
@@ -151,7 +151,7 @@ export default function AdminLoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center text-xs font-mono text-[var(--muted-foreground)]">
+        <div className="min-h-screen flex items-center justify-center text-xs font-mono text-muted">
           …
         </div>
       }

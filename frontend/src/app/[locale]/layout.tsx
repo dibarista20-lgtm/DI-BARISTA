@@ -1,4 +1,5 @@
 import { AgentTools } from '@/components/store/AgentTools';
+import { VisitTracker } from '@/components/store/VisitTracker';
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { Archivo, Inter, Readex_Pro } from 'next/font/google';
@@ -195,6 +196,7 @@ export default async function StoreRootLayout({
           <CartDrawer locale={locale} />
           <SearchDialog locale={locale} />
           <AgentTools locale={locale} />
+          <VisitTracker />
         </CartProvider>
       </body>
     </html>

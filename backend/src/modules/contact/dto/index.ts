@@ -60,4 +60,9 @@ export class ContactQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['0', '1', 'true', 'false'])
   unread?: string;
+
+  /** 1 = everything already opened (read or replied) */
+  @IsOptional()
+  @IsIn(['0', '1', 'true', 'false'])
+  read?: string;
 }
