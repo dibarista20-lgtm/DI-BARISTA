@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowUp, RotateCcw, Sparkles } from "lucide-react";
 import { useAdmin } from "@/lib/admin-i18n";
 import { api } from "@/lib/admin/api";
-import { ErrorLine, PageTitle } from "@/components/admin/kit";
+import { ErrorLine } from "@/components/admin/kit";
 
 type Turn = { role: "user" | "assistant"; content: string };
 type Reply = { reply: string; generatedAt: string; model: string };
@@ -95,7 +95,6 @@ export function AiAnalyst() {
   const { t } = useAdmin();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
-  const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const ask = useMutation({
@@ -104,9 +103,18 @@ export function AiAnalyst() {
     onSuccess: (data) => setTurns((prev) => [...prev, { role: "assistant", content: data.reply }]),
   });
 
+  // keep the newest message in view, above the pinned composer
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (turns.length) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
   }, [turns.length, ask.isPending]);
+
+  // the box grows with the text, up to about eight lines
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 208)}px`;
+  }, [draft]);
 
   function send(text: string) {
     const message = text.trim().slice(0, 2000);
@@ -136,106 +144,97 @@ export function AiAnalyst() {
   }
 
   return (
-    <>
-      <PageTitle
-        title={t("AI Analyst")}
-        aside={
-          turns.length > 0 ? (
-            <button type="button" className="ad-btn ad-btn-sm" onClick={reset}>
-              <RotateCcw className="size-3.5" aria-hidden />
-              {t("New chat")}
-            </button>
-          ) : null
-        }
-      />
+    // fills the screen under the top bar; the composer stays pinned to the bottom while the chat scrolls
+    <div className="-mb-20 flex min-h-[calc(100dvh-5.5rem)] flex-col">
+      <div className="flex items-center justify-between gap-3 pb-2">
+        <h1 className="text-lg font-semibold tracking-tight">{t("AI Analyst")}</h1>
+        {turns.length > 0 && (
+          <button type="button" className="ad-btn ad-btn-sm" onClick={reset}>
+            <RotateCcw className="size-3.5" aria-hidden />
+            {t("New chat")}
+          </button>
+        )}
+      </div>
 
-      <section className="flex min-h-[calc(100dvh-15rem)] flex-col overflow-hidden rounded-xl border border-ink/10 bg-panel dark:border-white/8">
-        <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6" aria-live="polite">
-          {turns.length === 0 ? (
-            <div className="mx-auto flex max-w-xl flex-col items-center py-8 text-center sm:py-14">
-              <span className="grid size-11 place-items-center rounded-xl bg-brand/15 text-accent">
-                <Sparkles className="size-5" aria-hidden />
-              </span>
-              <h2 className="mt-4 text-base font-semibold tracking-tight">{t("Ask about your store")}</h2>
-              <p className="mt-1.5 text-sm text-muted">
-                {t("Answers use your live sales, stock, customers and coupons.")}
-              </p>
-              <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
-                {SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => send(t(s))}
-                    className="rounded-lg border border-ink/12 bg-canvas/60 px-3.5 py-2.5 text-start text-sm text-ink/85 transition-colors hover:border-ink/30 hover:bg-ink/[0.035] dark:border-white/10"
-                  >
-                    {t(s)}
-                  </button>
-                ))}
-              </div>
+      <div className="flex flex-1 flex-col" aria-live="polite">
+        {turns.length === 0 ? (
+          <div className="m-auto flex w-full max-w-2xl flex-col items-center py-10 text-center">
+            <span className="grid size-12 place-items-center rounded-2xl bg-brand/15 text-accent">
+              <Sparkles className="size-5" aria-hidden />
+            </span>
+            <h2 className="mt-4 text-[clamp(1.3rem,2.4vw,1.7rem)] font-semibold tracking-tight">{t("Ask about your store")}</h2>
+            <p className="mt-1.5 text-sm text-muted">{t("Answers use your live sales, stock, customers and coupons.")}</p>
+            <div className="mt-7 grid w-full gap-2 sm:grid-cols-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => send(t(s))}
+                  className="rounded-2xl border border-ink/12 bg-panel px-4 py-3 text-start text-sm text-ink/85 transition-colors hover:border-ink/30 hover:bg-ink/[0.035] dark:border-white/10"
+                >
+                  {t(s)}
+                </button>
+              ))}
             </div>
-          ) : (
-            <div className="mx-auto max-w-3xl space-y-5">
-              {turns.map((turn, i) =>
-                turn.role === "user" ? (
-                  <div key={i} className="flex justify-end">
-                    <p dir="auto" className="max-w-[85%] whitespace-pre-wrap rounded-xl rounded-ee-sm bg-ink/[0.07] px-3.5 py-2.5 text-sm dark:bg-white/8">
-                      {turn.content}
-                    </p>
-                  </div>
-                ) : (
-                  <div key={i} dir="auto" className="flex gap-3">
-                    <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-brand/15 text-accent">
-                      <Sparkles className="size-3.5" aria-hidden />
-                    </span>
-                    <div className="min-w-0 flex-1"><Markdown text={turn.content} /></div>
-                  </div>
-                ),
-              )}
-              {ask.isPending && (
-                <div className="flex gap-3" aria-label={t("Thinking…")}>
-                  <span className="mt-0.5 size-7 shrink-0 rounded-lg bg-brand/15" />
-                  <div className="flex-1 space-y-2 pt-1">
-                    <div className="h-3 w-3/4 animate-pulse rounded bg-ink/8" />
-                    <div className="h-3 w-1/2 animate-pulse rounded bg-ink/8" />
-                    <div className="h-3 w-2/3 animate-pulse rounded bg-ink/8" />
-                  </div>
-                </div>
-              )}
-              {ask.isError && <ErrorLine error={ask.error} />}
-            </div>
-          )}
-          <div ref={endRef} />
-        </div>
-
-        <form onSubmit={onSubmit} className="border-t border-ink/10 p-3 sm:p-4 dark:border-white/8">
-          <div className="mx-auto flex max-w-3xl items-end gap-2">
-            <label htmlFor="ai-q" className="sr-only">{t("Your question")}</label>
-            <textarea
-              id="ai-q"
-              ref={inputRef}
-              dir="auto"
-              rows={2}
-              maxLength={2000}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={onKey}
-              placeholder={t("Ask about sales, stock, customers or coupons…")}
-              className="ad-input min-h-[2.75rem] flex-1 resize-none py-2 leading-snug"
-            />
-            <button
-              type="submit"
-              disabled={!draft.trim() || ask.isPending}
-              aria-label={t("Send")}
-              className="ad-btn ad-btn-primary size-10 shrink-0 justify-center p-0 disabled:opacity-40"
-            >
-              <ArrowUp className="size-4" aria-hidden />
-            </button>
           </div>
-          <p className="mx-auto mt-2 max-w-3xl text-[11px] text-muted">
-            {t("Enter to send · Shift+Enter for a new line. Check important numbers before acting on them.")}
-          </p>
-        </form>
-      </section>
-    </>
+        ) : (
+          <div className="mx-auto w-full max-w-3xl space-y-7 py-6">
+            {turns.map((turn, i) =>
+              turn.role === "user" ? (
+                <div key={i} className="flex justify-end">
+                  <p dir="auto" className="max-w-[85%] whitespace-pre-wrap rounded-3xl bg-ink/[0.07] px-4 py-2.5 text-sm leading-relaxed dark:bg-white/10">
+                    {turn.content}
+                  </p>
+                </div>
+              ) : (
+                <div key={i} dir="auto" className="min-w-0">
+                  <Markdown text={turn.content} />
+                </div>
+              ),
+            )}
+            {ask.isPending && (
+              <div className="space-y-2.5" aria-label={t("Thinking…")}>
+                <div className="flex items-center gap-2 text-sm text-muted">
+                  <span className="size-2 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden />
+                  {t("Thinking…")}
+                </div>
+                <div className="h-3 w-3/4 animate-pulse rounded bg-ink/8" />
+                <div className="h-3 w-1/2 animate-pulse rounded bg-ink/8" />
+              </div>
+            )}
+            {ask.isError && <ErrorLine error={ask.error} />}
+          </div>
+        )}
+      </div>
+
+      <form onSubmit={onSubmit} className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-canvas from-70% to-transparent px-4 pt-6 pb-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-[1.75rem] border border-ink/12 bg-panel p-2 ps-4 shadow-lg shadow-ink/[0.06] focus-within:border-ink/35 focus-within:ring-2 focus-within:ring-brand/20 dark:border-white/12 dark:shadow-black/30">
+          <label htmlFor="ai-q" className="sr-only">{t("Your question")}</label>
+          <textarea
+            id="ai-q"
+            ref={inputRef}
+            dir="auto"
+            rows={1}
+            maxLength={2000}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onKey}
+            placeholder={t("Ask about sales, stock, customers or coupons…")}
+            className="max-h-52 min-h-10 flex-1 resize-none rounded-none border-0 bg-transparent px-0 py-2 text-sm leading-6 text-ink outline-none placeholder:text-muted focus:ring-0 focus-visible:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={!draft.trim() || ask.isPending}
+            aria-label={t("Send")}
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-on-brand transition-opacity hover:bg-brand-deep disabled:opacity-35"
+          >
+            <ArrowUp className="size-4.5" aria-hidden />
+          </button>
+        </div>
+        <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-muted">
+          {t("Enter to send · Shift+Enter for a new line. Check important numbers before acting on them.")}
+        </p>
+      </form>
+    </div>
   );
 }
