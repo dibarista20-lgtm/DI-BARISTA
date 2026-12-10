@@ -494,4 +494,16 @@ export const DASHBOARD_AR: Record<string, string> = {
   "{n} waiting for the customer to pay": "{n} مستنيين العميل يدفع",
   "{n} · Low": "{n} · قليل",
   "{v} visits · {x} pages a visit": "{v} زيارة · {x} صفحة في الزيارة",
+  // AI analyst
+  "New chat": "محادثة جديدة",
+  "Ask about your store": "اسأل عن متجرك",
+  "Answers use your live sales, stock, customers and coupons.": "الإجابات مبنية على مبيعاتك ومخزونك وعملائك وكوبوناتك الحقيقية.",
+  "Which products sell best, and which barely move?": "إيه أكتر المنتجات اللي بتتباع، وإيه اللي مش بيتحرك؟",
+  "What is running low on stock?": "إيه المنتجات اللي قربت تخلص؟",
+  "Who are my best customers?": "مين أحسن عملائي؟",
+  "Give me three ideas to raise the average order.": "اديني ٣ أفكار أزوّد بيها متوسط الطلب.",
+  "Thinking…": "بيفكر…",
+  "Your question": "سؤالك",
+  "Ask about sales, stock, customers or coupons…": "اسأل عن المبيعات أو المخزون أو العملاء أو الكوبونات…",
+  "Enter to send · Shift+Enter for a new line. Check important numbers before acting on them.": "Enter للإرسال · Shift+Enter لسطر جديد. راجع الأرقام المهمة قبل ما تاخد قرار.",
 };

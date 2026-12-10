@@ -2,8 +2,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Readex+Pro:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
-/* The AI analyst keeps its own look (self-contained under .theme-signal-ai). */
-@import "../../styles/signal-ai.css";
 
 @custom-variant dark (&:where([data-admin-theme="dark"], [data-admin-theme="dark"] *));
 

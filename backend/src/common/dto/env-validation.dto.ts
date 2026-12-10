@@ -160,7 +160,7 @@ export class EnvironmentVariablesDto {
 
   @IsOptional()
   @IsString()
-  GEMINI_MODEL: string = 'gemini-2.5-flash';
+  GEMINI_MODEL: string = 'gemini-3.5-flash';
 
   @IsOptional()
   @IsString()

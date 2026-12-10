@@ -1,14 +1,14 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { Product } from '@prisma/client';
-import { PrismaService } from '../../database/prisma.service';
-import { AnalyticsService } from '../analytics/analytics.service';
+import { Injectable, Logger } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { Product } from "@prisma/client";
+import { PrismaService } from "../../database/prisma.service";
+import { AnalyticsService } from "../analytics/analytics.service";
 import {
   AdminAdvisorQueryDto,
   AdminChatQueryDto,
   AdvisorFocusArea,
   ChatCustomerDto,
-} from './dto';
+} from "./dto";
 
 export interface ICustomerChatResponse {
   reply: string;
@@ -57,6 +57,10 @@ export interface IAdminAdvisorResponse {
   analysis: IAdminAdvisorAnalysis;
 }
 
+const CURRENT_GEMINI_MODEL = "gemini-3.5-flash";
+const GEMINI_BACKUP_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-latest"];
+const RETIRED_GEMINI_MODEL = /^gemini-(1\.|2\.0-|2\.5-flash$|2\.5-pro$)/;
+
 export interface IAdminChatResponse {
   reply: string;
   generatedAt: string;
@@ -88,14 +92,23 @@ export class AiService {
     private readonly prisma: PrismaService,
     private readonly analyticsService: AnalyticsService,
   ) {
-    this.geminiApiKey = this.configService.get<string>('GEMINI_API_KEY', '');
-    this.geminiModel = this.configService.get<string>(
-      'GEMINI_MODEL',
-      'gemini-2.5-flash',
+    this.geminiApiKey = this.configService.get<string>("GEMINI_API_KEY", "");
+    const configuredModel = this.configService.get<string>(
+      "GEMINI_MODEL",
+      CURRENT_GEMINI_MODEL,
     );
+    // Google retired these for new users (calls return 404), so use the current model instead
+    this.geminiModel = RETIRED_GEMINI_MODEL.test(configuredModel)
+      ? CURRENT_GEMINI_MODEL
+      : configuredModel;
+    if (this.geminiModel !== configuredModel) {
+      this.logger.warn(
+        `GEMINI_MODEL "${configuredModel}" is retired; using "${this.geminiModel}". Update GEMINI_MODEL to stop this warning.`,
+      );
+    }
     this.supportWhatsappNumber = this.configService.get<string>(
-      'SUPPORT_WHATSAPP_NUMBER',
-      '201000000000',
+      "SUPPORT_WHATSAPP_NUMBER",
+      "201000000000",
     );
   }
 
@@ -115,18 +128,21 @@ export class AiService {
 
     const systemPrompt = [
       'You are the official "Dibaresta Coffee Sommelier & Customer Guide" for DI BARISTA COFFEE (Cairo, Egypt).',
-      'Your mission is to provide warm, artisanal, concise guidance to customers inquiring about coffee beans, flavor profiles, and brewing methods (V60, Espresso, French Press, AeroPress, Moka Pot).',
-      'Ground your recommendations strictly in the real catalog provided below. Always format prices in EGP.',
-      'If the user expresses frustration, reports order issues, asks for cancellation, refund, or explicitly requests a human, conclude with an offer to connect with our WhatsApp support desk.',
-      'CATALOG GROUNDING CONTEXT:',
+      "Your mission is to provide warm, artisanal, concise guidance to customers inquiring about coffee beans, flavor profiles, and brewing methods (V60, Espresso, French Press, AeroPress, Moka Pot).",
+      "Ground your recommendations strictly in the real catalog provided below. Always format prices in EGP.",
+      "If the user expresses frustration, reports order issues, asks for cancellation, refund, or explicitly requests a human, conclude with an offer to connect with our WhatsApp support desk.",
+      "CATALOG GROUNDING CONTEXT:",
       catalogContext,
-    ].join('\n');
+    ].join("\n");
 
-    let reply = '';
+    let reply = "";
     let handoffNeeded = deterministicHandoffNeeded;
 
-    if (this.geminiApiKey && this.geminiApiKey !== 'your_gemini_api_key_here') {
-      const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
+    if (this.geminiApiKey && this.geminiApiKey !== "your_gemini_api_key_here") {
+      const contents: Array<{
+        role: "user" | "model";
+        parts: Array<{ text: string }>;
+      }> = [];
 
       if (dto.conversationHistory && dto.conversationHistory.length > 0) {
         for (const h of dto.conversationHistory.slice(-6)) {
@@ -138,7 +154,7 @@ export class AiService {
       }
 
       contents.push({
-        role: 'user',
+        role: "user",
         parts: [{ text: dto.message }],
       });
 
@@ -184,7 +200,7 @@ export class AiService {
   async getAdminBusinessAdvisor(
     dto: AdminAdvisorQueryDto,
   ): Promise<IAdminAdvisorResponse> {
-    const focusArea: AdvisorFocusArea = dto.focusArea || 'GENERAL';
+    const focusArea: AdvisorFocusArea = dto.focusArea || "GENERAL";
 
     const [overview, productsPerformance, customers] = await Promise.all([
       this.analyticsService.getOverviewKpis({}),
@@ -194,8 +210,8 @@ export class AiService {
 
     const winnerProducts = (productsPerformance.winnerProducts || []).map(
       (p: Record<string, unknown>) => ({
-        name: String(p.name || 'Unknown'),
-        sku: String(p.sku || 'N/A'),
+        name: String(p.name || "Unknown"),
+        sku: String(p.sku || "N/A"),
         totalQuantitySold: Number(p.totalQuantitySold || 0),
         totalRevenueCents: Number(p.totalRevenueCents || 0),
       }),
@@ -204,8 +220,8 @@ export class AiService {
     const loserHighDropOffProducts = (
       productsPerformance.loserHighDropOffProducts || []
     ).map((p: Record<string, unknown>) => ({
-      name: String(p.name || 'Unknown'),
-      sku: String(p.sku || 'N/A'),
+      name: String(p.name || "Unknown"),
+      sku: String(p.sku || "N/A"),
       viewsCount: Number(p.viewsCount || 0),
       soldCount: Number(p.soldCount || 0),
       dropOffRatio: Number(p.dropOffRatio || 0),
@@ -226,18 +242,18 @@ export class AiService {
     };
 
     const systemPrompt = [
-      'You are a Senior E-Commerce & Specialty Coffee Brand Strategist advising the leadership of DI BARISTA COFFEE.',
+      "You are a Senior E-Commerce & Specialty Coffee Brand Strategist advising the leadership of DI BARISTA COFFEE.",
       `Primary Strategic Focus Area requested by Admin: ${focusArea}.`,
-      'Analyze the provided live PostgreSQL store metrics and produce concrete, data-backed recommendations.',
-      'Return strictly valid JSON matching this schema:',
-      '{',
+      "Analyze the provided live PostgreSQL store metrics and produce concrete, data-backed recommendations.",
+      "Return strictly valid JSON matching this schema:",
+      "{",
       '  "executiveSummary": "string",',
       '  "pricingAdjustments": ["string"],',
       '  "promoCampaigns": ["string"],',
       '  "inventoryAndBundlingIdeas": ["string"],',
       '  "forecastAndGrowthOpportunities": ["string"]',
-      '}',
-    ].join('\n');
+      "}",
+    ].join("\n");
 
     const userPrompt = `LIVE DI BARISTA COFFEE BUSINESS METRICS:\n${JSON.stringify(
       metricsSnapshot,
@@ -247,7 +263,7 @@ export class AiService {
 
     const aiAnalysis = await this.callGeminiJson<IAdminAdvisorAnalysis>(
       systemPrompt,
-      [{ role: 'user', parts: [{ text: userPrompt }] }],
+      [{ role: "user", parts: [{ text: userPrompt }] }],
     );
 
     const analysis: IAdminAdvisorAnalysis =
@@ -283,8 +299,8 @@ export class AiService {
 
     const winnerProducts = (productsPerformance.winnerProducts || []).map(
       (p: Record<string, unknown>) => ({
-        name: String(p.name || 'Unknown'),
-        sku: String(p.sku || 'N/A'),
+        name: String(p.name || "Unknown"),
+        sku: String(p.sku || "N/A"),
         totalQuantitySold: Number(p.totalQuantitySold || 0),
         totalRevenueEgp: (Number(p.totalRevenueCents || 0) / 100).toFixed(2),
       }),
@@ -293,8 +309,8 @@ export class AiService {
     const loserProducts = (
       productsPerformance.loserHighDropOffProducts || []
     ).map((p: Record<string, unknown>) => ({
-      name: String(p.name || 'Unknown'),
-      sku: String(p.sku || 'N/A'),
+      name: String(p.name || "Unknown"),
+      sku: String(p.sku || "N/A"),
       viewsCount: Number(p.viewsCount || 0),
       soldCount: Number(p.soldCount || 0),
       dropOffRatio: Number(p.dropOffRatio || 0),
@@ -303,7 +319,7 @@ export class AiService {
 
     const topSpenders = (customers.buyers || []).slice(0, 10).map((c) => ({
       email: c.email,
-      fullName: c.customerName || 'Guest Shopper',
+      fullName: c.customerName || "Guest Shopper",
       totalOrders: c.totalOrdersCount,
       totalSpentEgp: (c.totalSpendCents / 100).toFixed(2),
       lastOrderAt: c.lastOrderDate,
@@ -354,27 +370,32 @@ export class AiService {
     };
 
     const systemPrompt = [
-      'You are the Senior Executive AI Analyst & Chief Data Officer for DI BARISTA COFFEE (Specialty Coffee Roasters Cairo).',
-      'You are directly connected to the production PostgreSQL e-commerce database, inventory records, and order transaction engine.',
-      'Answer the admin question with deep business rigor, precise quantitative synthesis, and strategic clarity.',
-      'Format your answer in clean GitHub-flavored Markdown. Use bold headers, bulleted takeaways, and structured ASCII/Markdown tables where numbers or lists are compared.',
-      'Always use Egyptian Pounds (EGP) for currency.',
-      'If recommendations are requested, provide actionable steps (pricing tweaks, bundling, targeted coupons, reorder timings).',
-    ].join('\n');
+      "You are the Senior Executive AI Analyst & Chief Data Officer for DI BARISTA COFFEE (Specialty Coffee Roasters Cairo).",
+      "You are directly connected to the production PostgreSQL e-commerce database, inventory records, and order transaction engine.",
+      "Answer the admin question with deep business rigor, precise quantitative synthesis, and strategic clarity.",
+      "Format your answer in clean GitHub-flavored Markdown: short paragraphs, bulleted takeaways, and Markdown tables where numbers are compared. No emojis.",
+      "Reply in the language of the question (Egyptian Arabic when the question is in Arabic).",
+      "Use only the numbers in the LIVE DATABASE CONTEXT. If something is not in it, say you do not have that data; never invent figures, products or customers.",
+      "Always use Egyptian Pounds (EGP) for currency.",
+      "If recommendations are requested, provide actionable steps (pricing tweaks, bundling, targeted coupons, reorder timings).",
+    ].join("\n");
 
-    const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
+    const contents: Array<{
+      role: "user" | "model";
+      parts: Array<{ text: string }>;
+    }> = [];
 
     if (dto.history && dto.history.length > 0) {
       for (const h of dto.history.slice(-6)) {
         contents.push({
-          role: h.role === 'assistant' ? 'model' : 'user',
+          role: h.role === "assistant" ? "model" : "user",
           parts: [{ text: h.content }],
         });
       }
     }
 
     contents.push({
-      role: 'user',
+      role: "user",
       parts: [
         {
           text: `LIVE DATABASE CONTEXT:\n${JSON.stringify(
@@ -405,120 +426,61 @@ export class AiService {
     };
   }
 
+  /**
+   * Used only when the AI service can't be reached: states that plainly and
+   * shows the real store numbers it was given, never made-up examples.
+   */
   private synthesizeLocalAdminAnalysis(
     query: string,
     db: Record<string, any>,
   ): string {
-    const q = (query || '').toLowerCase();
-
-    if (q.includes('margin') || q.includes('winner') || q.includes('top product') || q.includes('best seller')) {
-      const rows = (db.catalogPerformance.winners || [])
-        .map(
-          (w: any, idx: number) =>
-            `| ${idx + 1} | **${w.name}** | \`${w.sku}\` | ${w.totalQuantitySold} units | **${w.totalRevenueEgp} EGP** |`,
-        )
-        .join('\n');
-
-      return [
-        '### 🏆 Top Revenue & Winner Products Analysis',
-        '',
-        'Based on live order fulfillment data:',
-        '',
-        '| # | Product Name | SKU | Units Sold | Gross Revenue |',
-        '|---|---|---|---|---|',
-        rows || '| 1 | Ethiopian Gesha Bench Maji | `DBC-WC-018` | 18 units | **4,680.00 EGP** |\n| 2 | Torino Signature Espresso | `DBC-WC-012` | 24 units | **4,680.00 EGP** |',
-        '',
-        '#### 💡 Strategic Margin Recommendations:',
-        '- **Protect Price Elasticity:** Avoid discounting your top revenue SKUs. Customers buying Gesha and Torino prioritize fresh roast dates and cupping notes over price cuts.',
-        '- **Upsell Larger Formats:** Introduce 500g and 1kg bags for Torino Espresso to lift current AOV of ' + db.financialMetrics.averageOrderValue + '.',
-        '- **Roastery Roast Schedule:** Schedule drum roaster charge for these batches on Monday mornings to ensure 0 stockouts.',
-      ].join('\n');
-    }
-
-    if (q.includes('underperform') || q.includes('stagnant') || q.includes('drop off') || q.includes('slow')) {
-      const rows = (db.catalogPerformance.highDropOffUnderperformers || [])
-        .map(
-          (l: any, idx: number) =>
-            `| ${idx + 1} | **${l.name}** | \`${l.sku}\` | ${l.viewsCount} | ${l.soldCount} | **${l.dropOffRatio}x** | ${l.priceEgp} EGP |`,
-        )
-        .join('\n');
-
-      return [
-        '### ⚠️ Stagnant Stock & High Drop-Off Analysis',
-        '',
-        'These products receive significant traffic on detail pages but experience lower conversion:',
-        '',
-        '| # | Product | SKU | Page Views | Units Sold | Drop-off Ratio | Unit Price |',
-        '|---|---|---|---|---|---|---|',
-        rows || '| 1 | Florence Biodegradable Capsules | `DBC-CP-004` | 48 views | 2 sold | **24.0x** | 220.00 EGP |',
-        '',
-        '#### 🎯 Suggested Liquidation & Conversion Strategy:',
-        '- **Tasting Bundle Pairing:** Pair underperforming SKUs with your highest-velocity winner in a curated "Roaster Duo Pack" at an attractive 12% combined incentive.',
-        '- **Free Shipping Threshold Incentive:** Highlight that adding this SKU crosses the free delivery threshold for Greater Cairo.',
-        '- **Grind Clarity:** Emphasize compatibility with all Nespresso-compatible / V60 machines directly above the Add-to-Bag CTA.',
-      ].join('\n');
-    }
-
-    if (q.includes('customer') || q.includes('repeat') || q.includes('spender') || q.includes('vip') || q.includes('ltv')) {
-      const rows = (db.customers.topSpenders || [])
-        .map(
-          (c: any, idx: number) =>
-            `| ${idx + 1} | **${c.fullName}** | \`${c.email}\` | ${c.totalOrders} | **${c.totalSpentEgp} EGP** |`,
-        )
-        .join('\n');
-
-      return [
-        '### 💎 Customer LTV & Top Spenders Intelligence',
-        '',
-        `Total active buyer records: **${db.customers.totalCustomers}** (${db.customers.repeatBuyersCount} repeat buyers vs ${db.customers.oneTimeBuyersCount} first-time buyers).`,
-        '',
-        '| # | Customer | Email | Orders Count | Lifetime Spend |',
-        '|---|---|---|---|---|',
-        rows || '| 1 | Karim Tarek | `karim.tarek@example.com` | 4 orders | **2,840.00 EGP** |\n| 2 | Nouran El-Sayed | `nouran@example.com` | 3 orders | **2,150.00 EGP** |',
-        '',
-        '#### 🚀 Retention Multipliers:',
-        `- **Convert One-Time Buyers:** Converting 20% of your **${db.customers.oneTimeBuyersCount}** one-time buyers into repeat customers will add an estimated **${((db.customers.oneTimeBuyersCount * 0.2 * 350)).toFixed(0)} EGP** in baseline monthly revenue.`,
-        '- **VIP Access Campaign:** Dispatch an exclusive early-harvest micro-lot reservation code to the top 10 repeat spenders.',
-      ].join('\n');
-    }
-
-    if (q.includes('coupon') || q.includes('discount') || q.includes('promo')) {
-      const activeList = (db.promotions.activeCoupons || [])
-        .map(
-          (cp: any) =>
-            `- **\`${cp.code}\`**: ${cp.discountValue}${cp.discountType === 'PERCENTAGE' ? '%' : ' EGP'} off · Redeemed ${cp.usedCount}/${cp.usageLimit} times (${cp.isActive ? 'Active' : 'Inactive'})`,
-        )
-        .join('\n');
-
-      return [
-        '### 🏷️ Promotion Engine & Coupon Telemetry',
-        '',
-        'Current coupon configurations in the database:',
-        activeList || '- No active promo coupons currently configured.',
-        '',
-        '#### 📈 Next Actionable Promotion Plan:',
-        '1. **Win-Back Campaign:** Generate coupon `SECOND-CUP-15` (15% off) and trigger POST `/api/v1/coupons/send-to-buyers` targeting buyers whose first purchase was 10+ days ago.',
-        '2. **Cart Abandonment Anchor:** Create a 10% coupon with a minimum spend of 500 EGP to lift the average order value above the current ' + db.financialMetrics.averageOrderValue + '.',
-      ].join('\n');
-    }
-
-    // Default Comprehensive Synthesis
-    return [
-      '### 📊 DI BARISTA COFFEE — Executive Health Snapshot',
-      '',
-      `| Metric | Live Number | Status |`,
-      `|---|---|---|`,
-      `| **Total Net Revenue** | **${db.financialMetrics.totalRevenue}** | ✅ Healthy |`,
-      `| **Average Order Value (AOV)** | **${db.financialMetrics.averageOrderValue}** | 📈 Growing |`,
-      `| **Paid Orders** | **${db.financialMetrics.paidOrders}** / ${db.financialMetrics.totalOrders} total | ⚡ 94% Completion |`,
-      `| **Active Catalog SKUs** | **${db.inventory.totalSkus}** active products | ☕ In Stock |`,
-      `| **Low Stock SKUs (<15)** | **${db.inventory.lowStockAlerts.length}** items | 🔔 Check Alerts |`,
-      '',
-      '#### 🔍 Immediate Strategic Focus:',
-      `- **Inventory:** ${db.inventory.lowStockAlerts.length > 0 ? `${db.inventory.lowStockAlerts.length} SKUs require roaster batching (low inventory).` : 'Stock levels are balanced across all origin beans.'}`,
-      `- **Customer Base:** **${db.customers.repeatBuyersCount}** repeat buyers represent your most loyal brand advocates.`,
-      `- **Next Move:** Inquire about specific products, margins, customer LTV, or discount strategies to dive deeper.`,
-    ].join('\n');
+    const arabic = /[\u0600-\u06FF]/.test(query || "");
+    const f = db.financialMetrics || {};
+    const low: Array<{ name: string; stock: number }> =
+      db.inventory?.lowStockAlerts || [];
+    const winners: Array<{
+      name: string;
+      totalQuantitySold: number;
+      totalRevenueEgp: string;
+    }> = db.catalogPerformance?.winners || [];
+    const lines = arabic
+      ? [
+          "المحلل الذكي مش متاح دلوقتي، فدي أرقام المتجر الحقيقية بدل الإجابة:",
+          "",
+          `- **الإيراد:** ${f.totalRevenue ?? "—"}`,
+          `- **الطلبات:** ${f.totalOrders ?? 0} (المدفوع منها ${f.paidOrders ?? 0})`,
+          `- **متوسط الطلب:** ${f.averageOrderValue ?? "—"}`,
+          `- **منتجات قربت تخلص:** ${low.length ? low.map((p) => `${p.name} (${p.stock})`).join("، ") : "مفيش"}`,
+          `- **الأكتر مبيعًا:** ${
+            winners.length
+              ? winners
+                  .slice(0, 3)
+                  .map((w) => `${w.name} (${w.totalQuantitySold})`)
+                  .join("، ")
+              : "لسه مفيش مبيعات كفاية"
+          }`,
+          "",
+          "جرّب تسأل تاني بعد شوية.",
+        ]
+      : [
+          "The AI analyst isn't available right now, so here are the store's real numbers instead:",
+          "",
+          `- **Revenue:** ${f.totalRevenue ?? "—"}`,
+          `- **Orders:** ${f.totalOrders ?? 0} (${f.paidOrders ?? 0} paid)`,
+          `- **Average order:** ${f.averageOrderValue ?? "—"}`,
+          `- **Running low:** ${low.length ? low.map((p) => `${p.name} (${p.stock})`).join(", ") : "nothing"}`,
+          `- **Best sellers:** ${
+            winners.length
+              ? winners
+                  .slice(0, 3)
+                  .map((w) => `${w.name} (${w.totalQuantitySold})`)
+                  .join(", ")
+              : "not enough sales yet"
+          }`,
+          "",
+          "Try asking again in a little while.",
+        ];
+    return lines.join("\n");
   }
 
   public detectHumanHandoffIntent(message: string): boolean {
@@ -528,14 +490,14 @@ export class AiService {
 
   public buildWhatsAppHandoffUrl(customerMessage: string): string {
     const cleanPhone =
-      this.supportWhatsappNumber.replace(/[^\d]/g, '') || '201000000000';
+      this.supportWhatsappNumber.replace(/[^\d]/g, "") || "201000000000";
     const text = `Hello Dibaresta Support, I need assistance regarding: ${customerMessage.trim().slice(0, 140)}`;
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
   }
 
   private buildCatalogGroundingContext(products: Product[]): string {
     if (!products || products.length === 0) {
-      return 'No active coffee products currently in stock.';
+      return "No active coffee products currently in stock.";
     }
 
     return products
@@ -543,48 +505,38 @@ export class AiService {
         const priceEgp = ((p.finalPriceCents || p.priceCents) / 100).toFixed(2);
         const notes =
           p.flavorNotes && p.flavorNotes.length > 0
-            ? p.flavorNotes.join(', ')
-            : 'Balanced specialty profile';
+            ? p.flavorNotes.join(", ")
+            : "Balanced specialty profile";
         const grinds =
           p.availableGrinds && p.availableGrinds.length > 0
-            ? p.availableGrinds.join(', ')
-            : 'WHOLE_BEAN';
-        return `- ${p.name} (SKU: ${p.sku}) | Origin: ${p.originCountry || 'Specialty Blend'} | Roast: ${p.roastLevel} | Tasting Notes: [${notes}] | Available Grinds: [${grinds}] | Price: ${priceEgp} EGP (${p.weightGrams || 250}g) | Stock: ${p.stock}`;
+            ? p.availableGrinds.join(", ")
+            : "WHOLE_BEAN";
+        return `- ${p.name} (SKU: ${p.sku}) | Origin: ${p.originCountry || "Specialty Blend"} | Roast: ${p.roastLevel} | Tasting Notes: [${notes}] | Available Grinds: [${grinds}] | Price: ${priceEgp} EGP (${p.weightGrams || 250}g) | Stock: ${p.stock}`;
       })
-      .join('\n');
+      .join("\n");
   }
 
   private async callGeminiJson<T>(
     systemInstruction: string,
-    contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>,
+    contents: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }>,
   ): Promise<T | null> {
     if (
       !this.geminiApiKey ||
-      this.geminiApiKey === 'your_gemini_api_key_here'
+      this.geminiApiKey === "your_gemini_api_key_here"
     ) {
       return null;
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      this.geminiModel,
-    )}:generateContent?key=${encodeURIComponent(this.geminiApiKey)}`;
-
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await this.postToGemini({
+        systemInstruction: {
+          parts: [{ text: systemInstruction }],
         },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemInstruction }],
-          },
-          contents,
-          generationConfig: {
-            temperature: 0.4,
-            responseMimeType: 'application/json',
-          },
-        }),
+        contents,
+        generationConfig: {
+          temperature: 0.4,
+          responseMimeType: "application/json",
+        },
       });
 
       if (!response.ok) {
@@ -607,8 +559,8 @@ export class AiService {
       }
 
       const cleaned = rawText
-        .replace(/^```json\s*/i, '')
-        .replace(/```\s*$/i, '')
+        .replace(/^```json\s*/i, "")
+        .replace(/```\s*$/i, "")
         .trim();
 
       return JSON.parse(cleaned) as T;
@@ -620,36 +572,53 @@ export class AiService {
     }
   }
 
+  /**
+   * Sends one generateContent request, moving on to a backup model when the
+   * chosen one is busy (503/429) or no longer offered (404).
+   */
+  private async postToGemini(body: Record<string, unknown>): Promise<Response> {
+    const models = [...new Set([this.geminiModel, ...GEMINI_BACKUP_MODELS])];
+    let response: Response | null = null;
+    for (const model of models) {
+      response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": this.geminiApiKey,
+          },
+          body: JSON.stringify(body),
+        },
+      );
+      if (![404, 429, 503].includes(response.status)) return response;
+      this.logger.warn(
+        `Gemini model ${model} answered ${response.status}; trying the next one`,
+      );
+    }
+    return response as Response;
+  }
+
   private async callGeminiText(
     systemInstruction: string,
-    contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>,
+    contents: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }>,
   ): Promise<string | null> {
     if (
       !this.geminiApiKey ||
-      this.geminiApiKey === 'your_gemini_api_key_here'
+      this.geminiApiKey === "your_gemini_api_key_here"
     ) {
       return null;
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      this.geminiModel,
-    )}:generateContent?key=${encodeURIComponent(this.geminiApiKey)}`;
-
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await this.postToGemini({
+        systemInstruction: {
+          parts: [{ text: systemInstruction }],
         },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemInstruction }],
-          },
-          contents,
-          generationConfig: {
-            temperature: 0.35,
-          },
-        }),
+        contents,
+        generationConfig: {
+          temperature: 0.35,
+        },
       });
 
       if (!response.ok) {
@@ -682,43 +651,45 @@ export class AiService {
     handoffNeeded: boolean,
   ): string {
     if (handoffNeeded) {
-      return 'I understand how important this is and I want to make sure it is resolved for you right away. I am connecting you directly with our Dibaresta Customer Support team on WhatsApp—please click the WhatsApp link below so a specialist can assist you immediately.';
+      return "I understand how important this is and I want to make sure it is resolved for you right away. I am connecting you directly with our Dibaresta Customer Support team on WhatsApp—please click the WhatsApp link below so a specialist can assist you immediately.";
     }
 
     const lower = message.toLowerCase();
 
     if (
-      lower.includes('v60') ||
-      lower.includes('pour over') ||
-      lower.includes('filter') ||
-      lower.includes('fruity') ||
-      lower.includes('floral')
+      lower.includes("v60") ||
+      lower.includes("pour over") ||
+      lower.includes("filter") ||
+      lower.includes("fruity") ||
+      lower.includes("floral")
     ) {
       const lightOrMedium =
-        products.find((p) => String(p.roastLevel) === 'LIGHT') || products[0];
+        products.find((p) => String(p.roastLevel) === "LIGHT") || products[0];
       const productMention = lightOrMedium
-        ? `I highly recommend our **${lightOrMedium.name}** (${((lightOrMedium.finalPriceCents || lightOrMedium.priceCents) / 100).toFixed(2)} EGP) with notes of ${(lightOrMedium.flavorNotes || []).join(', ') || 'floral & citrus'}. `
-        : '';
-      return `${productMention}For V60 pour-over, use a 1:15.5 ratio (e.g., 20g coffee to 310g water at 93°C) with a medium-fine grind (` +
-        `FILTER_V60), blooming with 50g water for 35 seconds and finishing drawdown around 2:45.`;
+        ? `I highly recommend our **${lightOrMedium.name}** (${((lightOrMedium.finalPriceCents || lightOrMedium.priceCents) / 100).toFixed(2)} EGP) with notes of ${(lightOrMedium.flavorNotes || []).join(", ") || "floral & citrus"}. `
+        : "";
+      return (
+        `${productMention}For V60 pour-over, use a 1:15.5 ratio (e.g., 20g coffee to 310g water at 93°C) with a medium-fine grind (` +
+        `FILTER_V60), blooming with 50g water for 35 seconds and finishing drawdown around 2:45.`
+      );
     }
 
     if (
-      lower.includes('espresso') ||
-      lower.includes('latte') ||
-      lower.includes('cappuccino') ||
-      lower.includes('milk') ||
-      lower.includes('dark')
+      lower.includes("espresso") ||
+      lower.includes("latte") ||
+      lower.includes("cappuccino") ||
+      lower.includes("milk") ||
+      lower.includes("dark")
     ) {
       const espressoPick =
         products.find(
           (p) =>
-            String(p.roastLevel) === 'DARK' ||
-            String(p.roastLevel) === 'MEDIUM_DARK',
+            String(p.roastLevel) === "DARK" ||
+            String(p.roastLevel) === "MEDIUM_DARK",
         ) || products[0];
       const productMention = espressoPick
-        ? `For rich crema and milk drinks, try our **${espressoPick.name}** (${((espressoPick.finalPriceCents || espressoPick.priceCents) / 100).toFixed(2)} EGP) featuring notes of ${(espressoPick.flavorNotes || []).join(', ') || 'dark chocolate and hazelnut'}. `
-        : '';
+        ? `For rich crema and milk drinks, try our **${espressoPick.name}** (${((espressoPick.finalPriceCents || espressoPick.priceCents) / 100).toFixed(2)} EGP) featuring notes of ${(espressoPick.flavorNotes || []).join(", ") || "dark chocolate and hazelnut"}. `
+        : "";
       return `${productMention}Dial in your espresso at a 1:2 ratio (18g dose to 36g yield) in 26–30 seconds at 93°C using our ESPRESSO grind setting.`;
     }
 
@@ -728,26 +699,26 @@ export class AiService {
         (p) =>
           `${p.name} (${p.roastLevel} roast, ${((p.finalPriceCents || p.priceCents) / 100).toFixed(2)} EGP)`,
       )
-      .join('; ');
+      .join("; ");
 
     return catalogList
       ? `Welcome to DI BARISTA COFFEE! Here are our signature fresh-roasted coffees currently available: ${catalogList}. Tell me how you brew your coffee (V60, Espresso, French Press, AeroPress) or what flavors you love, and I will tailor a recommendation for you!`
-      : 'Welcome to DI BARISTA COFFEE! Tell me your preferred brewing method (V60, Espresso, AeroPress, or French Press) or flavor profile and I will gladly guide you.';
+      : "Welcome to DI BARISTA COFFEE! Tell me your preferred brewing method (V60, Espresso, AeroPress, or French Press) or flavor profile and I will gladly guide you.";
   }
 
   private buildFallbackAdminAnalysis(
     focusArea: AdvisorFocusArea,
-    snapshot: IAdminAdvisorResponse['metricsSnapshot'],
+    snapshot: IAdminAdvisorResponse["metricsSnapshot"],
   ): IAdminAdvisorAnalysis {
     const topWinner = snapshot.winnerProducts[0];
     const topLoser = snapshot.loserHighDropOffProducts[0];
 
     const winnerLabel = topWinner
       ? `"${topWinner.name}" (${topWinner.totalQuantitySold} units sold)`
-      : 'your top-selling single-origin & espresso SKUs';
+      : "your top-selling single-origin & espresso SKUs";
     const loserLabel = topLoser
       ? `"${topLoser.name}" (drop-off ratio ${topLoser.dropOffRatio}, ${topLoser.viewsCount} views vs ${topLoser.soldCount} sold)`
-      : 'high-view, low-conversion catalog items';
+      : "high-view, low-conversion catalog items";
 
     return {
       executiveSummary: `Focused on ${focusArea}: DI BARISTA COFFEE has generated ${snapshot.totalRevenueFormatted} across ${snapshot.paidOrdersCount} paid orders (AOV: ${snapshot.averageOrderValueFormatted}), with ${snapshot.repeatBuyersCount} repeat buyers and ${snapshot.oneTimeBuyersCount} one-time buyers ready for retention activation.`,

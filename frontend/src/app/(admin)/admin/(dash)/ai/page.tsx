@@ -1,5 +1,5 @@
-import { SignalAiAnalystClient } from "@/components/admin/SignalAiAnalystClient";
+import { AiAnalyst } from "@/components/admin/AiAnalyst";
 
 export default function AdminAiPage() {
-  return <SignalAiAnalystClient />;
+  return <AiAnalyst />;
 }

@@ -1,5 +1,6 @@
-import { SignalAiAnalystClient } from "@/components/admin/SignalAiAnalystClient";
+import { redirect } from "next/navigation";
 
-export default function AdminAiAnalystPage() {
-  return <SignalAiAnalystClient />;
+/** Old address of the AI analyst */
+export default function AdminAiAnalystRedirect() {
+  redirect("/admin/ai");
 }
