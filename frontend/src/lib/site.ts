@@ -46,3 +46,12 @@ export const SOCIAL_LINKS: Array<{ name: string; url: string }> = [
   { name: 'Facebook', url: process.env.NEXT_PUBLIC_FACEBOOK_URL || '' },
   { name: 'WhatsApp', url: process.env.NEXT_PUBLIC_WHATSAPP_URL || '' },
 ].filter((link) => /^https:\/\//.test(link.url));
+
+/** Public contact inbox (shown on the contact page and in structured data) */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'contact@dibarista.com';
+
+/** Public phone, taken from the WhatsApp link (https://wa.me/<digits>) so there is one source */
+export const CONTACT_PHONE = (() => {
+  const digits = (process.env.NEXT_PUBLIC_WHATSAPP_URL || '').match(/wa\.me\/(\d{8,15})/)?.[1];
+  return digits ? `+${digits}` : '';
+})();

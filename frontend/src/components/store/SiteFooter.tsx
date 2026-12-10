@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { cacheLife } from 'next/cache';
 import { getDictionary, type Locale } from '@/lib/i18n';
-import { SOCIAL_LINKS } from '@/lib/site';
+import { CONTACT_EMAIL, CONTACT_PHONE, SOCIAL_LINKS } from '@/lib/site';
 import { CATEGORY_PAGES } from '@/lib/storefront-products';
 import { ContactForm } from './ContactForm';
 import { FooterActions } from './FooterActions';
@@ -36,8 +36,19 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               <Link href={`/${locale}/track-order`}>{t.trackOrder}</Link>
             </li>
             <li>
-              <a href="#contact">{t.contactUs}</a>
+              <Link href={`/${locale}/contact`}>{t.contactUs}</Link>
             </li>
+            <li>
+              <Link href={`/${locale}/about`}>{dict.info.about}</Link>
+            </li>
+            <li>
+              <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>
+            </li>
+            {CONTACT_PHONE && (
+              <li>
+                <a href={`tel:${CONTACT_PHONE}`} dir="ltr">{CONTACT_PHONE}</a>
+              </li>
+            )}
             <FooterActions searchLabel={t.search} bagLabel={t.bag} />
           </ul>
         </nav>

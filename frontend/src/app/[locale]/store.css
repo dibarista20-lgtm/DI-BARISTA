@@ -4486,3 +4486,19 @@ a.page-step:hover {
 .explore-thumbs img[src*="/studio-"] {
   filter: none;
 }
+
+/* Contact page: details list */
+.contact-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  max-width: 40rem;
+  margin: 1.5rem 0;
+}
+.contact-details dt {
+  font-weight: 600;
+}
+.contact-details a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

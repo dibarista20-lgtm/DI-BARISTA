@@ -42,6 +42,10 @@ export interface IStoreProduct {
   roastScore: number;
   /** Formatted lowest price */
   price: string;
+  /** Lowest price in EGP, for structured data */
+  priceValue: number;
+  /** Last edit in the dashboard (ISO date), for the sitemap's lastmod */
+  updatedAt?: string;
   /** More than one pack size: price is shown as "from" */
   hasOptions: boolean;
   images: string[];
@@ -140,6 +144,8 @@ export async function getStoreCatalog(locale: Locale): Promise<IStoreProduct[]> 
         soldCount: p.soldCount ?? 0,
         roastScore: ROAST_SCORE[p.roastLevel] ?? 0,
         price: price.format((p.finalPriceCents ?? p.priceCents) / 100),
+        priceValue: (p.finalPriceCents ?? p.priceCents) / 100,
+        updatedAt: p.updatedAt,
         hasOptions: (p.variants?.length ?? 0) > 1,
         images,
         hasPhotos,
@@ -292,6 +298,7 @@ export async function getStoreProductDetail(
       soldCount: product.soldCount ?? 0,
       roastScore: ROAST_SCORE[product.roastLevel] ?? 0,
       price: price.format(product.finalPriceCents / 100),
+      priceValue: product.finalPriceCents / 100,
       hasOptions: (product.variants?.length ?? 0) > 1,
       images: product.imageUrls ?? [],
       hasPhotos: false,

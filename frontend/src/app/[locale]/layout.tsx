@@ -1,3 +1,4 @@
+import { AgentTools } from '@/components/store/AgentTools';
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { Archivo, Inter, Readex_Pro } from 'next/font/google';
@@ -8,7 +9,7 @@ import {
   getDictionary,
   isLocale,
 } from '@/lib/i18n';
-import { SITE_ALT_NAMES, SITE_NAME, SITE_URL, SITE_KEYWORDS, SOCIAL_LINKS, toJsonLd } from '@/lib/site';
+import { CONTACT_EMAIL, CONTACT_PHONE, SITE_ALT_NAMES, SITE_NAME, SITE_URL, SITE_KEYWORDS, SOCIAL_LINKS, toJsonLd } from '@/lib/site';
 import { CartProvider } from '@/components/store/cart/CartProvider';
 import { CartDrawer } from '@/components/store/cart/CartDrawer';
 import { SearchDialog } from '@/components/store/search/SearchDialog';
@@ -131,6 +132,17 @@ const SITE_JSON_LD = {
       url: SITE_URL,
       logo: `${SITE_URL}/media/brand-mark.png`,
       areaServed: { '@type': 'Country', name: 'Egypt' },
+      email: CONTACT_EMAIL,
+      ...(CONTACT_PHONE ? { telephone: CONTACT_PHONE } : {}),
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer service',
+        email: CONTACT_EMAIL,
+        ...(CONTACT_PHONE ? { telephone: CONTACT_PHONE } : {}),
+        areaServed: 'EG',
+        availableLanguage: ['English', 'Arabic'],
+        url: `${SITE_URL}/en/contact`,
+      },
       ...(SOCIAL_LINKS.length > 0 ? { sameAs: SOCIAL_LINKS.map((s) => s.url) } : {}),
       address: {
         '@type': 'PostalAddress',
@@ -182,6 +194,7 @@ export default async function StoreRootLayout({
           </Suspense>
           <CartDrawer locale={locale} />
           <SearchDialog locale={locale} />
+          <AgentTools locale={locale} />
         </CartProvider>
       </body>
     </html>

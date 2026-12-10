@@ -63,6 +63,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Homepages point agents at the Markdown summary (RFC 8288 Link header)
+      ...["en", "ar"].map((locale) => ({
+        source: `/${locale}`,
+        headers: [
+          {
+            key: "Link",
+            value: `</llms.txt?lang=${locale}>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"`,
+          },
+          { key: "Vary", value: "Accept" },
+        ],
+      })),
       // Admin pages and APIs must never be indexed or cached by shared caches
       {
         source: "/admin/:path*",

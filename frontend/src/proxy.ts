@@ -42,8 +42,28 @@ const PUBLIC_ADMIN_API_PATHS = new Set([
   '/api/admin/logout',
 ]);
 
+/** Agents that ask for Markdown get the store summary instead of the HTML homepage */
+function markdownHome(request: NextRequest): NextResponse | null {
+  const accept = request.headers.get('accept') || '';
+  if (!/\btext\/markdown\b/i.test(accept)) return null;
+  const { pathname } = request.nextUrl;
+  const first = pathname.split('/')[1];
+  if (pathname !== '/' && !(isLocale(first) && pathname === `/${first}`)) return null;
+
+  const url = request.nextUrl.clone();
+  url.pathname = '/llms.txt';
+  url.search = '';
+  // The rewrite keeps the original query, so the language travels in a request header
+  const headers = new Headers(request.headers);
+  headers.set('x-markdown-lang', isLocale(first) ? first : preferredLocale(request));
+  return NextResponse.rewrite(url, { request: { headers } });
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  const markdown = markdownHome(request);
+  if (markdown) return markdown;
 
   if (!pathname.startsWith('/admin') && !pathname.startsWith('/api/admin')) {
     return localeRedirect(request);
