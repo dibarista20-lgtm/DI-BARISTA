@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { getDictionary, type Locale } from '@/lib/i18n';
 import { getHeroProducts } from '@/lib/storefront-products';
 import { AnnouncementStrip } from './AnnouncementStrip';
@@ -11,9 +12,26 @@ export const WORDMARK = 'DI BARISTA';
 /** true: the 3D brand logo (bean + DI BARISTA) on the hero; false: the flat text wordmark */
 const LOGO_3D = true;
 
-export async function Hero({ locale }: { locale: Locale }) {
+/** The featured-coffee card: the only part of the hero that needs the catalog */
+async function HeroProducts({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
   const products = await getHeroProducts(locale);
+  if (products.length === 0) return null;
+  return (
+    <HeroProductCard
+      products={products}
+      t={t.hero}
+      roastNames={t.roast}
+      addingLabel={t.cart.adding}
+      locale={locale}
+    />
+  );
+}
+
+/** The hero frame, video and wordmark are static, so they are always in the first HTML;
+    only the product card waits for the catalog */
+export function Hero({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale);
 
   return (
     <header className="hero-frame" data-nav="dark">
@@ -49,15 +67,9 @@ export async function Hero({ locale }: { locale: Locale }) {
           )}
         </h1>
 
-        {products.length > 0 && (
-          <HeroProductCard
-            products={products}
-            t={t.hero}
-            roastNames={t.roast}
-            addingLabel={t.cart.adding}
-            locale={locale}
-          />
-        )}
+        <Suspense fallback={null}>
+          <HeroProducts locale={locale} />
+        </Suspense>
       </div>
     </header>
   );
