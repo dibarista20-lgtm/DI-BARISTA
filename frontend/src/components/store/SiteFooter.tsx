@@ -13,8 +13,6 @@ async function currentYear() {
   return new Date().getFullYear();
 }
 
-/** Brand slogan: kept in English in both languages, like the logo */
-const SLOGAN = 'Loved coffee all along';
 const UAE_STORE_URL = 'https://dibarista.ae';
 
 const GALLERY = ['/media/story/social-1.webp', '/media/story/social-2.webp', '/media/story/social-3.webp'];
@@ -117,9 +115,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
       {/* Sign-off: the brand logo (bean + DI BARISTA) in the brand colour, the slogan under it */}
       <div className="footer-signoff">
         <BrandLogo className="footer-logo" />
-        <p className="footer-slogan" dir="ltr" lang="en">
-          {SLOGAN}
-        </p>
+        <p className="footer-slogan">{t.slogan}</p>
       </div>
 
       <p className="footer-legal">{t.rights(year)}</p>

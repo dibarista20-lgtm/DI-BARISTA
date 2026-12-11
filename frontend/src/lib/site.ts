@@ -9,24 +9,24 @@ export const SITE_NAME = 'DI BARISTA COFFEE';
 export const SITE_ALT_NAMES = ['DI BARISTA', 'Di Barista Coffee', 'DIBARESTA', 'دي باريستا', 'دي باريستا كوفي'];
 
 export const SITE_DESCRIPTION =
-  'Specialty coffee from Cairo: coffee capsules, coffee beans and grinded coffee, delivered across Egypt.';
+  'DI BARISTA Coffee: coffee capsules, coffee beans and Turkish and Arabic ground coffee, delivered across Egypt.';
 
 export const SITE_KEYWORDS = [
   'DI BARISTA',
   'DI BARISTA coffee',
   'دي باريستا',
-  'specialty coffee Egypt',
-  'coffee roastery Cairo',
+  'coffee Egypt',
+  'ground coffee Egypt',
   'Arabic coffee with cardamom',
   'قهوة بالهيل',
   'كبسولات قهوة',
-  'محمصة قهوة القاهرة',
+  'بن قهوة',
   'coffee beans Cairo',
   'buy coffee online Egypt',
   'coffee capsules Egypt',
   'Turkish coffee',
-  'قهوة مختصة',
-  'بن مختص القاهرة',
+  'قهوة مطحونة',
+  'بن قهوة اونلاين',
   'قهوة تركي',
   'شراء قهوة اونلاين مصر',
 ];

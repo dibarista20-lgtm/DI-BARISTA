@@ -242,7 +242,7 @@ export class AiService {
     };
 
     const systemPrompt = [
-      "You are a Senior E-Commerce & Specialty Coffee Brand Strategist advising the leadership of DI BARISTA COFFEE.",
+      "You are a Senior E-Commerce & Coffee Brand Strategist advising the leadership of DI BARISTA COFFEE.",
       `Primary Strategic Focus Area requested by Admin: ${focusArea}.`,
       "Analyze the provided live PostgreSQL store metrics and produce concrete, data-backed recommendations.",
       "Return strictly valid JSON matching this schema:",
@@ -370,7 +370,7 @@ export class AiService {
     };
 
     const systemPrompt = [
-      "You are the Senior Executive AI Analyst & Chief Data Officer for DI BARISTA COFFEE (Specialty Coffee Roasters Cairo).",
+      "You are the Senior Executive AI Analyst & Chief Data Officer for DI BARISTA COFFEE (coffee brand, Cairo).",
       "You are directly connected to the production PostgreSQL e-commerce database, inventory records, and order transaction engine.",
       "Answer the admin question with deep business rigor, precise quantitative synthesis, and strategic clarity.",
       "Format your answer in clean GitHub-flavored Markdown: short paragraphs, bulleted takeaways, and Markdown tables where numbers are compared. No emojis.",
@@ -506,12 +506,12 @@ export class AiService {
         const notes =
           p.flavorNotes && p.flavorNotes.length > 0
             ? p.flavorNotes.join(", ")
-            : "Balanced specialty profile";
+            : "Balanced profile";
         const grinds =
           p.availableGrinds && p.availableGrinds.length > 0
             ? p.availableGrinds.join(", ")
             : "WHOLE_BEAN";
-        return `- ${p.name} (SKU: ${p.sku}) | Origin: ${p.originCountry || "Specialty Blend"} | Roast: ${p.roastLevel} | Tasting Notes: [${notes}] | Available Grinds: [${grinds}] | Price: ${priceEgp} EGP (${p.weightGrams || 250}g) | Stock: ${p.stock}`;
+        return `- ${p.name} (SKU: ${p.sku}) | Origin: ${p.originCountry || "Blend"} | Roast: ${p.roastLevel} | Tasting Notes: [${notes}] | Available Grinds: [${grinds}] | Price: ${priceEgp} EGP (${p.weightGrams || 250}g) | Stock: ${p.stock}`;
       })
       .join("\n");
   }

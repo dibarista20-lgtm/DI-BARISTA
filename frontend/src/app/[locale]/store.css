@@ -2878,6 +2878,13 @@ a.page-step:hover {
   text-transform: uppercase;
 }
 
+/* Arabic letters must stay joined: no letter spacing, Arabic font */
+[dir='rtl'] .footer-slogan {
+  font-family: var(--font-arabic), sans-serif;
+  font-size: clamp(16px, 1.6vw, 20px);
+  letter-spacing: 0;
+}
+
 .footer-legal {
   margin: clamp(28px, 4vw, 44px) calc(var(--gutter) + 20px) 0;
   color: var(--muted);

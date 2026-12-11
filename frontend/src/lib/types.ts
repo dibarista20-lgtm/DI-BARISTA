@@ -642,10 +642,10 @@ export function getLocalizedProduct(
         ? product.name_ar
         : product.nameAr) ||
       product.name_ar ||
-      'منتج قهوة مختصة';
+      'منتج قهوة';
     const description =
       product.description_ar ||
-      'محصول قهوة مختصة محمص بعناية فائقة لإبراز نقاء النكهات وتوازن القوام.';
+      'قهوة محمّصة بعناية لإبراز النكهة وتوازن القوام.';
 
     const rawNotes = product.tastingNotes_ar?.length
       ? product.tastingNotes_ar
@@ -682,7 +682,7 @@ export function getLocalizedProduct(
     const categoryName =
       rawCategory && !/[A-Za-z]{3,}/.test(rawCategory)
         ? rawCategory
-        : 'قهوة مختصة';
+        : 'قهوة';
 
     return {
       name,
@@ -696,10 +696,10 @@ export function getLocalizedProduct(
     };
   }
 
-  const cleanName = stripArabicChars(product.name_en || product.name || '') || 'Specialty Roastery Lot';
+  const cleanName = stripArabicChars(product.name_en || product.name || '') || 'DI BARISTA Coffee';
   const cleanDescription =
     stripArabicChars(product.description_en || product.description || '') ||
-    'Artisanal small-batch roastery release calibrated for expressive sweetness and clean structure.';
+    'Roasted with care for a sweet, balanced cup.';
   const cleanNotes = (product.tastingNotes_en?.length
     ? product.tastingNotes_en
     : product.flavorNotes || []
@@ -713,7 +713,7 @@ export function getLocalizedProduct(
   const cleanProcess =
     stripArabicChars(product.processingMethod || '') || 'Small-Batch Drum Roast';
   const cleanCategory =
-    stripArabicChars(categoryObj?.name || '') || 'Specialty Coffee';
+    stripArabicChars(categoryObj?.name || '') || 'Coffee';
 
   return {
     name: cleanName,

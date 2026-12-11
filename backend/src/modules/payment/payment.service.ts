@@ -398,16 +398,16 @@ export class PaymentService {
     const items =
       params.items && params.items.length > 0
         ? params.items.map((item) => ({
-            name: sanitizeStr(item.name, 'Specialty Coffee', 80),
+            name: sanitizeStr(item.name, 'DI BARISTA Coffee', 80),
             amount: Math.round(Number(item.amount)),
-            description: sanitizeStr(item.description, 'Specialty Coffee', 150),
+            description: sanitizeStr(item.description, 'DI BARISTA Coffee', 150),
             quantity: Math.max(1, Math.round(Number(item.quantity) || 1)),
           }))
         : [
             {
               name: `DI BARISTA COFFEE Order #${params.orderNumber}`,
               amount: amountCents,
-              description: 'Specialty Coffee Order',
+              description: 'DI BARISTA Coffee Order',
               quantity: 1,
             },
           ];

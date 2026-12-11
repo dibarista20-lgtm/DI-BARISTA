@@ -21,9 +21,9 @@ export const LOCALE_META: Record<
 
 const en = {
   meta: {
-    title: 'DI BARISTA Coffee | Specialty Coffee Roastery in Cairo',
+    title: 'DI BARISTA Coffee | Coffee Capsules, Coffee Beans & Turkish Coffee in Egypt',
     description:
-      'Specialty coffee from Cairo: coffee capsules, coffee beans and grinded coffee, delivered across Egypt.',
+      'DI BARISTA Coffee: coffee capsules, coffee beans and Turkish and Arabic ground coffee, delivered across Egypt with cash on delivery.',
   },
   nav: {
     label: 'Main',
@@ -42,7 +42,7 @@ const en = {
     themeLabel: 'Switch colour theme',
   },
   hero: {
-    heading: 'DI BARISTA Coffee: specialty coffee, coffee capsules and coffee beans roasted in Cairo',
+    heading: 'DI BARISTA Coffee: coffee capsules, coffee beans and Turkish coffee, delivered across Egypt',
     featured: 'Featured coffees',
     addToBag: 'Add to bag',
     previous: 'Previous coffee',
@@ -247,7 +247,7 @@ const en = {
   story: {
     eyebrow: 'Our story',
     title: 'Loved coffee all along',
-    body: 'DI BARISTA began with a simple belief: great coffee shouldn’t be complicated. We source specialty Arabica from Ethiopia, Colombia and Guatemala, roast it in small batches and pack it fresh, so every capsule, bag and cezve tastes exactly the way it should.',
+    body: 'DI BARISTA began with a simple belief: great coffee shouldn’t be complicated. We source Arabica from Ethiopia, Colombia and Guatemala, roast it in small batches and pack it fresh, so every capsule, bag and cezve tastes exactly the way it should.',
     link: 'Shop our coffee',
     alt: 'Freshly roasted coffee beans pouring from a small roaster into the cooling tray',
   },
@@ -272,7 +272,8 @@ const en = {
     domain: 'This email can’t receive mail. Check it for typos.',
     tooMany: 'Too many messages. Please try again in a few minutes.',
     error: 'Something went wrong. Please try again.',
-    tagline: ['Specialty coffee, roasted in small batches.', 'Loved coffee all along.'],
+    tagline: ['Roasted in small batches in Cairo.', 'Loved coffee all along.'],
+    slogan: 'Loved coffee all along',
     uaeEyebrow: 'In the UAE?',
     uaeTitle: 'Shop our UAE store',
     rights: (year: number) => `© ${year} DI BARISTA. All rights reserved.`,
@@ -345,7 +346,7 @@ const en = {
   },
   shop: {
     intro:
-      'DI BARISTA roasts specialty coffee in small batches, so every cup, from capsule to cezve, tastes like it was made just for you.',
+      'DI BARISTA roasts its coffee in small batches in Cairo, so every cup, from capsule to cezve, tastes like it was made just for you.',
     heading: 'Shop coffee',
     tabsLabel: 'Coffee categories',
     tabs: { all: 'All coffee', capsules: 'Coffee Capsules', beans: 'Coffee Beans', arabic: 'Grinded' },
@@ -367,25 +368,28 @@ const en = {
         title: 'Coffee Capsules',
         metaTitle: 'Coffee Capsules in Egypt',
         intro:
-          'Specialty coffee capsules from DI BARISTA, roasted in small batches in Cairo and delivered across Egypt, with cash on delivery.',
+          'Coffee capsules from DI BARISTA, roasted in small batches in Cairo and delivered across Egypt, with cash on delivery.',
+        metaDescription: 'Coffee capsules from DI BARISTA, delivered across Egypt with cash on delivery.',
       },
       beans: {
         title: 'Coffee Beans',
-        metaTitle: 'Specialty Coffee Beans in Egypt',
+        metaTitle: 'Coffee Beans in Egypt',
         intro:
-          'Specialty coffee beans from DI BARISTA, roasted in small batches in Cairo and delivered across Egypt, with cash on delivery.',
+          'Coffee beans from DI BARISTA, roasted in small batches in Cairo and delivered across Egypt, with cash on delivery.',
+        metaDescription: 'Coffee beans from DI BARISTA, whole or ground, delivered across Egypt with cash on delivery.',
       },
       arabic: {
         title: 'Grinded Coffee',
         metaTitle: 'Turkish & Arabic Grinded Coffee in Egypt',
         intro:
           'Turkish and Arabic grinded coffee from DI BARISTA, including blends with cardamom, roasted in Cairo and delivered across Egypt, with cash on delivery.',
+        metaDescription: 'Turkish and Arabic ground coffee from DI BARISTA, including blends with cardamom, delivered across Egypt with cash on delivery.',
       },
     },
   },
   info: {
     about: 'About us',
-    aboutMeta: 'About DI BARISTA Coffee, a specialty coffee roastery in Cairo',
+    aboutMeta: 'About DI BARISTA Coffee: coffee capsules, coffee beans and Turkish coffee, delivered across Egypt',
     contact: 'Contact us',
     contactMeta: 'Contact DI BARISTA Coffee: email, phone and WhatsApp',
     contactIntro: 'Questions about an order, a coffee or a bulk request? Write to us and we will reply by email.',
@@ -434,9 +438,9 @@ export type Dictionary = typeof en;
 
 const ar: Dictionary = {
   meta: {
-    title: 'دي باريستا كوفي | محمصة قهوة مختصة في القاهرة',
+    title: 'دي باريستا كوفي | كبسولات قهوة وبن وقهوة تركي في مصر',
     description:
-      'قهوة مختصة من القاهرة: كبسولات قهوة، بن، وقهوة مطحونة، توصيل لكل مصر.',
+      'دي باريستا كوفي: كبسولات قهوة، بن، وقهوة تركي وعربي مطحونة، توصيل لكل مصر والدفع عند الاستلام.',
   },
   nav: {
     label: 'القائمة الرئيسية',
@@ -455,7 +459,7 @@ const ar: Dictionary = {
     themeLabel: 'تغيير ألوان الموقع',
   },
   hero: {
-    heading: 'دي باريستا كوفي: قهوة مختصة وكبسولات وبن محمّص في القاهرة',
+    heading: 'دي باريستا كوفي: كبسولات قهوة وبن وقهوة تركي، توصيل لكل مصر',
     featured: 'قهوة مختارة',
     addToBag: 'أضف للسلة',
     previous: 'القهوة السابقة',
@@ -661,7 +665,7 @@ const ar: Dictionary = {
   story: {
     eyebrow: 'حكايتنا',
     title: 'بنحب القهوة من زمان',
-    body: 'دي باريستا بدأت بفكرة بسيطة: القهوة الحلوة مش لازم تكون معقدة. بنختار أرابيكا مختصة من إثيوبيا وكولومبيا وجواتيمالا، ونحمّصها على دفعات صغيرة ونعبّيها طازة، علشان كل كبسولة وكل كيس وكل كنكة تطلع بالطعم اللي المفروض تطلع بيه.',
+    body: 'دي باريستا بدأت بفكرة بسيطة: القهوة الحلوة مش لازم تكون معقدة. بنختار أرابيكا من إثيوبيا وكولومبيا وجواتيمالا، ونحمّصها على دفعات صغيرة ونعبّيها طازة، علشان كل كبسولة وكل كيس وكل كنكة تطلع بالطعم اللي المفروض تطلع بيه.',
     link: 'تسوّق قهوتنا',
     alt: 'بن لسه متحمص بينزل من محمصة صغيرة في صينية التبريد',
   },
@@ -686,7 +690,8 @@ const ar: Dictionary = {
     domain: 'الإيميل ده مش بيستقبل رسايل، راجع الكتابة.',
     tooMany: 'رسايل كتير، جرّب تاني بعد دقايق.',
     error: 'حصلت مشكلة، جرّب تاني.',
-    tagline: ['قهوة مختصة محمّصة على دفعات صغيرة.', 'بنحب القهوة من زمان.'],
+    tagline: ['محمّصة على دفعات صغيرة في القاهرة.', 'بنحب القهوة من زمان.'],
+    slogan: 'بنحب القهوة من زمان',
     uaeEyebrow: 'في الإمارات؟',
     uaeTitle: 'ادخل على متجرنا في الإمارات',
     rights: (year: number) => `© ${year.toLocaleString('ar-EG', { useGrouping: false })} دي باريستا. كل الحقوق محفوظة.`,
@@ -694,7 +699,7 @@ const ar: Dictionary = {
   explore: {
     eyebrow: 'بتدوّر على إيه؟',
     intro:
-      'من كبسولات الإسبريسو للبن المختص والقهوة العربي بالهيل، كل كيس بيتحمّص علشان فنجانك اليومي يبقى لحظة مختلفة.',
+      'من كبسولات الإسبريسو للبن والقهوة العربي بالهيل، كل كيس بيتحمّص علشان فنجانك اليومي يبقى لحظة مختلفة.',
     rows: { capsules: 'كبسولات', beans: 'بن', arabic: 'مطحون', bestsellers: 'الأكثر مبيعًا' },
     videoLabel: 'إسبريسو بينزل من الماكينة',
   },
@@ -759,7 +764,7 @@ const ar: Dictionary = {
   },
   shop: {
     intro:
-      'دي باريستا بتحمّص قهوة مختصة على دفعات صغيرة، علشان كل فنجان، من الكبسولة للكنكة، يطلع كأنه معمول ليك انت بالذات.',
+      'دي باريستا بتحمّص قهوتها على دفعات صغيرة في القاهرة، علشان كل فنجان، من الكبسولة للكنكة، يطلع كأنه معمول ليك انت بالذات.',
     heading: 'تسوّق القهوة',
     tabsLabel: 'أقسام القهوة',
     tabs: { all: 'كل القهوة', capsules: 'كبسولات', beans: 'بن', arabic: 'مطحون' },
@@ -783,25 +788,28 @@ const ar: Dictionary = {
         title: 'كبسولات قهوة',
         metaTitle: 'كبسولات قهوة في مصر',
         intro:
-          'كبسولات قهوة مختصة من دي باريستا، محمّصة على دفعات صغيرة في القاهرة وبتوصل لكل مصر، ومتاح الدفع عند الاستلام.',
+          'كبسولات قهوة من دي باريستا، محمّصة على دفعات صغيرة في القاهرة وبتوصل لكل مصر، ومتاح الدفع عند الاستلام.',
+        metaDescription: 'كبسولات قهوة من دي باريستا، بتوصل لكل مصر ومتاح الدفع عند الاستلام.',
       },
       beans: {
-        title: 'بن قهوة مختص',
-        metaTitle: 'بن قهوة مختص في مصر',
+        title: 'بن قهوة',
+        metaTitle: 'بن قهوة في مصر',
         intro:
-          'بن مختص من دي باريستا، محمّص على دفعات صغيرة في القاهرة وبيوصل لكل مصر، ومتاح الدفع عند الاستلام.',
+          'بن من دي باريستا، محمّص على دفعات صغيرة في القاهرة وبيوصل لكل مصر، ومتاح الدفع عند الاستلام.',
+        metaDescription: 'بن قهوة من دي باريستا، حبوب أو مطحون، بيوصل لكل مصر ومتاح الدفع عند الاستلام.',
       },
       arabic: {
         title: 'قهوة مطحونة: تركي وعربي',
         metaTitle: 'قهوة تركي وعربي مطحونة في مصر',
         intro:
           'قهوة تركي وعربي مطحونة من دي باريستا، منها خلطات بالهيل، محمّصة في القاهرة وبتوصل لكل مصر، ومتاح الدفع عند الاستلام.',
+        metaDescription: 'قهوة تركي وعربي مطحونة من دي باريستا، منها خلطات بالهيل، بتوصل لكل مصر ومتاح الدفع عند الاستلام.',
       },
     },
   },
   info: {
     about: 'من نحن',
-    aboutMeta: 'عن دي باريستا كوفي، محمصة قهوة مختصة في القاهرة',
+    aboutMeta: 'عن دي باريستا كوفي: كبسولات قهوة وبن وقهوة تركي، توصيل لكل مصر',
     contact: 'تواصل معنا',
     contactMeta: 'تواصل مع دي باريستا كوفي: إيميل وتليفون وواتساب',
     contactIntro: 'عندك سؤال عن طلب أو عن قهوة أو طلب بكميات؟ ابعتلنا وهنرد عليك بالإيميل.',

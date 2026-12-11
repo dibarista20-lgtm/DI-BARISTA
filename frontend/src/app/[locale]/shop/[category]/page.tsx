@@ -25,12 +25,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const path = `/shop/${page.slug}`;
   return {
     title: t.metaTitle,
-    description: t.intro,
+    description: t.metaDescription,
     alternates: {
       canonical: `/${locale}${path}`,
       languages: { en: `/en${path}`, ar: `/ar${path}`, 'x-default': `/en${path}` },
     },
-    openGraph: { type: 'website', siteName: SITE_NAME, url: `/${locale}${path}`, images: [`/${locale}/opengraph-image`], title: t.metaTitle, description: t.intro },
+    openGraph: { type: 'website', siteName: SITE_NAME, url: `/${locale}${path}`, images: [`/${locale}/opengraph-image`], title: t.metaTitle, description: t.metaDescription },
   };
 }
 
@@ -52,7 +52,7 @@ async function CategoryProducts({ locale, slug }: { locale: Locale; slug: string
         '@id': `${url}#page`,
         url,
         name: t.title,
-        description: t.intro,
+        description: t.metaDescription,
         inLanguage: locale,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         mainEntity: {

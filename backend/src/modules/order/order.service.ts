@@ -305,7 +305,7 @@ export class OrderService {
             {
               name: `DI BARISTA Order #${orderNumber}`,
               amount: totalCents,
-              description: couponCode ? `Coffee order (code ${couponCode})` : 'Specialty coffee order',
+              description: couponCode ? `Coffee order (code ${couponCode})` : 'DI BARISTA coffee order',
               quantity: 1,
             },
           ],

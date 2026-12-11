@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'DI BARISTA COFFEE: specialty coffee roastery in Cairo';
+export const alt = 'DI BARISTA COFFEE: loved coffee all along';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -22,7 +22,7 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ fontSize: 34, letterSpacing: 8, color: '#B5573A' }}>
-          SPECIALTY COFFEE ROASTERY · CAIRO
+          LOVED COFFEE ALL ALONG
         </div>
         <div style={{ fontSize: 96, fontWeight: 700, marginTop: 24 }}>
           DI BARISTA COFFEE

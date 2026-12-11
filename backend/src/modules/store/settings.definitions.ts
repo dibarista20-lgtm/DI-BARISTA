@@ -81,7 +81,7 @@ export const SETTINGS: Record<string, SettingDefinition> = {
     default: {
       enabled: true,
       lines: [
-        { en: 'Specialty coffee, roasted in small batches', ar: 'قهوة مختصة محمّصة على دفعات صغيرة' },
+        { en: 'Roasted in small batches in Cairo', ar: 'محمّصة على دفعات صغيرة في القاهرة' },
         { en: 'Delivery to all 27 governorates of Egypt', ar: 'توصيل لكل محافظات مصر' },
         { en: 'Cash on delivery available', ar: 'متاح الدفع عند الاستلام' },
       ],

@@ -102,7 +102,7 @@ function money(cents: number, locale: EmailLocale): string {
 
 const STRINGS = {
   en: {
-    tagline: 'Specialty coffee, roasted in small batches.',
+    tagline: 'Loved coffee all along.',
     footer: 'Loved coffee all along.',
     rights: (y: number) => `© ${y} DI BARISTA. All rights reserved.`,
     shop: 'Shop coffee',
@@ -137,7 +137,7 @@ const STRINGS = {
     statuses: {
       CONFIRMED: ['Confirmed', 'Your order is confirmed. We’ll start preparing it soon.'],
       PREPARING: ['Being prepared', 'We’ve started roasting and packing your order.'],
-      SHIPPED: ['On the way', 'Your order left our roastery with Bosta and is on its way to you.'],
+      SHIPPED: ['On the way', 'Your order left us with Bosta and is on its way to you.'],
       OUT_FOR_DELIVERY: ['Out for delivery today', 'The Bosta courier has your order and is coming to you today. Keep your phone close.'],
       DELIVERED: ['Delivered', 'Your order was delivered. Enjoy every cup!'],
       CANCELLED: ['Cancelled', 'Your order was cancelled. If this is unexpected, just reply to this email.'],
@@ -163,7 +163,7 @@ const STRINGS = {
     validUntil: (d: string) => `Valid until ${d}.`,
   },
   ar: {
-    tagline: 'قهوة مختصة محمّصة على دفعات صغيرة.',
+    tagline: 'بنحب القهوة من زمان.',
     footer: 'بنحب القهوة من زمان.',
     rights: (y: number) => `© ${y} دي باريستا. كل الحقوق محفوظة.`,
     shop: 'تسوّق القهوة',
