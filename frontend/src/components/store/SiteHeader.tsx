@@ -26,6 +26,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary['nav']
         parseFloat(getComputedStyle(header).getPropertyValue('--header-start')) || 42;
       const DOCKED = 8;
 
+      const cleanups: Array<() => void> = [];
       let hidden = false;
       const show = (visible: boolean) => {
         if (visible === !hidden) return;
@@ -44,14 +45,32 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary['nav']
           gsap.from(header, { autoAlpha: 0, duration: 0.9, delay: 0.2, ease: 'power2.out' });
         }
 
+        // iPhone Safari reports a negative scroll while the page bounces at the top (and past
+        // the end at the bottom). Clamp it, otherwise the header follows the bounce and can be
+        // left lower than its place, on top of the logo, when the last bounce event is the final one.
+        const place = (raw: number) => {
+          const max = ScrollTrigger.maxScroll(window);
+          const y = max > 0 ? Math.min(Math.max(raw, 0), max) : Math.max(raw, 0);
+          const start = offset();
+          gsap.set(header, { y: Math.max(DOCKED, start - y) });
+          header.dataset.scrolled = String(y > start - DOCKED);
+          return y;
+        };
+        const resync = () => place(window.scrollY);
+        window.addEventListener('scrollend', resync, { passive: true });
+        window.addEventListener('touchend', resync, { passive: true });
+        window.visualViewport?.addEventListener('resize', resync);
+        cleanups.push(() => {
+          window.removeEventListener('scrollend', resync);
+          window.removeEventListener('touchend', resync);
+          window.visualViewport?.removeEventListener('resize', resync);
+        });
+
         ScrollTrigger.create({
           start: 0,
           end: 'max',
           onUpdate: (self) => {
-            const y = self.scroll();
-            const start = offset();
-            gsap.set(header, { y: Math.max(DOCKED, start - y) });
-            header.dataset.scrolled = String(y > start - DOCKED);
+            const y = place(self.scroll());
             const menuOpen = header.querySelector('[data-open="true"]');
             if (self.direction === 1 && y > 220 && !menuOpen) show(false);
             else if (self.direction === -1 || y < 220) show(true);
@@ -74,7 +93,10 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary['nav']
 
       // Let ScrollSmoother initialise first, so these triggers measure the smoothed page
       const call = gsap.delayedCall(0.05, setup);
-      return () => call.kill();
+      return () => {
+        call.kill();
+        cleanups.forEach((fn) => fn());
+      };
     },
     { dependencies: [pathname], revertOnUpdate: true },
   );
