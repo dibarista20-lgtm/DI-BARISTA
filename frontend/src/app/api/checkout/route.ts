@@ -15,6 +15,8 @@ type Body = {
   phone?: string;
   governorate?: string;
   street?: string;
+  area?: string;
+  districtId?: string;
   building?: string;
   floor?: string;
   apartment?: string;
@@ -77,6 +79,8 @@ export async function POST(request: NextRequest) {
           building,
           floor: clip(body.floor, 30) || 'NA',
           apartment: clip(body.apartment, 30) || 'NA',
+          area: clip(body.area, 80) || undefined,
+          districtId: /^[\w-]{4,40}$/.test(clip(body.districtId, 40)) ? clip(body.districtId, 40) : undefined,
         },
         notes: clip(body.notes, 500) || undefined,
         couponCode: clip(body.couponCode, 32) || undefined,

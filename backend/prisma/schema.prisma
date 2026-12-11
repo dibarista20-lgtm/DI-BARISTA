@@ -228,12 +228,12 @@ model Product {
   updatedAt          DateTime  @updatedAt
   deletedAt          DateTime?
 
-  brand      Brand?              @relation(fields: [brandId], references: [id], onDelete: SetNull)
-  category   Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  variants   ProductVariant[]
-  views      ProductView[]
-  cartItems  CartItem[]
-  orderItems OrderItem[]
+  brand       Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants    ProductVariant[]
+  views       ProductView[]
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
   stockAlerts StockAlert[]
 
   @@index([categoryId])
@@ -243,21 +243,21 @@ model Product {
 }
 
 model ProductVariant {
-  id              String   @id @default(cuid())
-  productId       String
-  label           String
-  labelAr         String?
-  sku             String?  @unique
-  priceCents      Int
-  salePriceCents  Int?
+  id             String   @id @default(cuid())
+  productId      String
+  label          String
+  labelAr        String?
+  sku            String?  @unique
+  priceCents     Int
+  salePriceCents Int?
   /// null = uses the product's stock
-  stock           Int?
-  weightGrams     Int?
-  capsulesCount   Int?
-  isActive        Boolean  @default(true)
-  position        Int      @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  stock          Int?
+  weightGrams    Int?
+  capsulesCount  Int?
+  isActive       Boolean  @default(true)
+  position       Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
@@ -337,43 +337,53 @@ model CartItem {
 // ---------------------------------------------------------------------------
 
 model Order {
-  id               String        @id @default(cuid())
-  orderNumber      String        @unique
-  userId           String?
-  guestSessionId   String?
-  customerName     String
-  customerEmail    String
-  customerPhone    String
-  governorate      String?
-  city             String
-  street           String
-  building         String        @default("NA")
-  floor            String        @default("NA")
-  apartment        String        @default("NA")
-  postalCode       String        @default("NA")
-  notes            String?
-  locale           String        @default("en")
-  subTotalCents    Int
-  discountCents    Int           @default(0)
-  couponCode       String?
-  shippingFeeCents Int           @default(0)
-  giftCardCode     String?
-  giftCardCents    Int           @default(0)
-  loyaltyPoints    Int           @default(0)
-  loyaltyCents     Int           @default(0)
-  totalCents       Int
-  refundedCents    Int           @default(0)
-  paymentMethod    PaymentMethod @default(CASH_ON_DELIVERY)
-  paymentStatus    PaymentStatus @default(UNPAID)
-  status           OrderStatus   @default(PENDING_PAYMENT)
-  cancelReason     String?
-  refundReason     String?
-  paymobOrderId    Int?
-  intentionId      String?
-  handledByStaffId String?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
-  deletedAt        DateTime?
+  id                String        @id @default(cuid())
+  orderNumber       String        @unique
+  userId            String?
+  guestSessionId    String?
+  customerName      String
+  customerEmail     String
+  customerPhone     String
+  governorate       String?
+  city              String
+  street            String
+  building          String        @default("NA")
+  floor             String        @default("NA")
+  apartment         String        @default("NA")
+  postalCode        String        @default("NA")
+  notes             String?
+  locale            String        @default("en")
+  subTotalCents     Int
+  discountCents     Int           @default(0)
+  couponCode        String?
+  shippingFeeCents  Int           @default(0)
+  giftCardCode      String?
+  giftCardCents     Int           @default(0)
+  loyaltyPoints     Int           @default(0)
+  loyaltyCents      Int           @default(0)
+  totalCents        Int
+  refundedCents     Int           @default(0)
+  paymentMethod     PaymentMethod @default(CASH_ON_DELIVERY)
+  paymentStatus     PaymentStatus @default(UNPAID)
+  status            OrderStatus   @default(PENDING_PAYMENT)
+  cancelReason      String?
+  refundReason      String?
+  paymobOrderId     Int?
+  intentionId       String?
+  handledByStaffId  String?
+  /// Area / district the customer typed or picked at checkout
+  area              String?
+  /// Courier (Bosta): the district we deliver to, the shipment and its last known state
+  bostaDistrictId   String?
+  bostaDeliveryId   String?       @unique
+  trackingNumber    String?       @unique
+  shipmentState     Int?
+  shipmentStatus    String?
+  shipmentNote      String?
+  shipmentUpdatedAt DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  deletedAt         DateTime?
 
   user          User?                @relation("CustomerOrders", fields: [userId], references: [id], onDelete: SetNull)
   handledBy     User?                @relation("HandledOrders", fields: [handledByStaffId], references: [id], onDelete: SetNull)

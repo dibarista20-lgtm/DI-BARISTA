@@ -18,6 +18,7 @@ export interface OrderItemView {
 
 export interface OrderAddressView {
   governorate?: string | null;
+  area?: string | null;
   city: string;
   street: string;
   building: string;
@@ -33,6 +34,21 @@ export interface OrderHistoryView {
   note: string | null;
   by: { id: string; fullName: string } | null;
   createdAt: Date;
+}
+
+export interface OrderShipmentView {
+  carrier: 'BOSTA';
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  /** Last state from the courier, in words (e.g. "Out for delivery") */
+  status: string | null;
+  updatedAt: Date | null;
+  /** Staff only */
+  state?: number | null;
+  note?: string | null;
+  area?: string | null;
+  districtId?: string | null;
+  deliveryId?: string | null;
 }
 
 export class OrderEntity {
@@ -64,6 +80,7 @@ export class OrderEntity {
   status: OrderStatus;
   cancelReason?: string | null;
   refundReason?: string | null;
+  shipment?: OrderShipmentView | null;
   paymobOrderId?: number | null;
   intentionId?: string | null;
   handledByStaffId?: string | null;

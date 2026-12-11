@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { Order, OrderItem, Prisma } from '@prisma/client';
 import { randomBytes } from 'crypto';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AppEvents, OrderLifecycleEvent } from '../../common/events/notification.events';
 import {
   canTransition,
   ONLINE_PAYMENT_METHODS,
@@ -74,6 +76,7 @@ export class OrderService {
     private readonly giftCards: GiftCardService,
     private readonly audit: AuditService,
     private readonly invoices: InvoiceService,
+    private readonly events: EventEmitter2,
   ) {}
 
   /** Unguessable, human-friendly reference: DIB-YYMMDD-XXXXXX */
@@ -255,6 +258,8 @@ export class OrderService {
       floor: dto.shippingAddress.floor || 'NA',
       apartment: dto.shippingAddress.apartment || 'NA',
       postalCode: dto.shippingAddress.postalCode || 'NA',
+      area: dto.shippingAddress.area?.trim() || null,
+      bostaDistrictId: dto.shippingAddress.districtId?.trim() || null,
       notes: dto.notes?.trim() || null,
       locale: dto.locale === 'ar' ? 'ar' : 'en',
       subTotalCents,
@@ -419,6 +424,9 @@ export class OrderService {
 
   /** Emails, staff push, orders inbox copy, low-stock alerts (never block the request) */
   private afterOrderPlaced(order: OrderWithItems, paid: boolean): void {
+    if (order.status === OrderStatus.CONFIRMED) {
+      this.events.emit(AppEvents.ORDER_CONFIRMED, new OrderLifecycleEvent(order.id));
+    }
     const emailOrder = this.toEmailOrder(order);
     runInBackground(this.emailService.sendOrderConfirmation(emailOrder, paid), 'email');
     runInBackground(
@@ -601,20 +609,37 @@ export class OrderService {
       throw new BadRequestException('Only an admin can cancel a paid order');
     }
 
-    await this.prisma.$transaction(async (tx) => {
-      const moved = await tx.order.updateMany({
-        where: { id, status: current },
+    await this.commitStatus(order, next, { note: dto.note, byUserId: staffUserId });
+    await this.audit.log(staffUserId, 'order.status', 'order', id, { status: current }, { status: next, note: dto.note });
+    return this.findByIdForStaff(id);
+  }
+
+  /**
+   * Move an order to a new status with every side effect: history, stock back on cancel, gift
+   * card back, cash marked paid on delivery, loyalty points, the customer's email and push.
+   * The caller has already checked that the move is allowed.
+   */
+  private async commitStatus(
+    order: OrderWithItems,
+    next: OrderStatus,
+    opts: { note?: string | null; byUserId?: string | null; cancelReason?: string },
+  ): Promise<boolean> {
+    const current = order.status;
+    const note = opts.note?.trim() || null;
+    const moved = await this.prisma.$transaction(async (tx) => {
+      const res = await tx.order.updateMany({
+        where: { id: order.id, status: current },
         data: {
           status: next,
-          handledByStaffId: staffUserId,
-          ...(next === OrderStatus.CANCELLED ? { cancelReason: dto.note?.trim() || 'Cancelled by the store' } : {}),
+          ...(opts.byUserId ? { handledByStaffId: opts.byUserId } : {}),
+          ...(next === OrderStatus.CANCELLED ? { cancelReason: opts.cancelReason || note || 'Cancelled by the store' } : {}),
           // Cash collected at the door
           ...(next === OrderStatus.DELIVERED && !isOnline(order.paymentMethod) ? { paymentStatus: PaymentStatus.PAID } : {}),
         },
       });
-      if (moved.count === 0) throw new BadRequestException('Someone else just updated this order. Refresh and try again.');
+      if (res.count === 0) return false;
       await tx.orderStatusHistory.create({
-        data: { orderId: id, fromStatus: current, toStatus: next, note: dto.note?.trim() || null, byUserId: staffUserId },
+        data: { orderId: order.id, fromStatus: current, toStatus: next, note, byUserId: opts.byUserId ?? null },
       });
       if (next === OrderStatus.CANCELLED) {
         if (holdsStock(current)) await this.returnStock(tx, order.items);
@@ -629,12 +654,20 @@ export class OrderService {
           await tx.user.update({ where: { id: order.userId }, data: { loyaltyPoints: { increment: points } } });
         }
       }
+      return true;
     });
+    if (!moved) {
+      if (opts.byUserId) throw new BadRequestException('Someone else just updated this order. Refresh and try again.');
+      return false;
+    }
 
-    if (next === OrderStatus.CANCELLED) await this.invalidateCatalog();
-    await this.audit.log(staffUserId, 'order.status', 'order', id, { status: current }, { status: next, note: dto.note });
+    if (next === OrderStatus.CANCELLED) {
+      await this.invalidateCatalog();
+      this.events.emit(AppEvents.ORDER_CANCELLED, new OrderLifecycleEvent(order.id));
+    }
+    if (next === OrderStatus.CONFIRMED) this.events.emit(AppEvents.ORDER_CONFIRMED, new OrderLifecycleEvent(order.id));
 
-    const updated = await this.prisma.order.findUniqueOrThrow({ where: { id }, include: { items: true } });
+    const updated = await this.prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } });
     runInBackground(this.emailService.sendOrderStatusUpdate(this.toEmailOrder(updated), next), 'email');
     if (updated.userId) {
       runInBackground(
@@ -647,7 +680,27 @@ export class OrderService {
         'push',
       );
     }
-    return this.findByIdForStaff(id);
+    return true;
+  }
+
+  /**
+   * The courier moved the parcel (picked up, delivered, returned). Only moves forward:
+   * a late or repeated update never takes an order back. Returns false when nothing changed.
+   */
+  async applyCourierStatus(orderId: string, next: OrderStatus, note: string, cancelReason?: string): Promise<boolean> {
+    const order = await this.prisma.order.findFirst({ where: { id: orderId, deletedAt: null }, include: { items: true } });
+    if (!order || order.status === next) return false;
+    const allowed: Partial<Record<OrderStatus, OrderStatus[]>> = {
+      [OrderStatus.SHIPPED]: [OrderStatus.CONFIRMED, OrderStatus.PREPARING],
+      [OrderStatus.DELIVERED]: [OrderStatus.CONFIRMED, OrderStatus.PREPARING, OrderStatus.SHIPPED],
+      [OrderStatus.CANCELLED]: [OrderStatus.CONFIRMED, OrderStatus.PREPARING, OrderStatus.SHIPPED],
+    };
+    if (!allowed[next]?.includes(order.status)) return false;
+    // Money paid online is never kept on a cancelled order: staff refund it instead
+    if (next === OrderStatus.CANCELLED && order.paymentStatus === PaymentStatus.PAID && isOnline(order.paymentMethod)) {
+      return false;
+    }
+    return this.commitStatus(order, next, { note, byUserId: null, cancelReason });
   }
 
   /**
@@ -914,6 +967,9 @@ export class OrderService {
       totalCents: view.totalCents,
       shippingAddress: { city: order.city, street: order.street, building: order.building, governorate: order.governorate },
       history: view.history?.map((h) => ({ toStatus: h.toStatus, createdAt: h.createdAt })),
+      shipment: view.shipment?.trackingNumber
+        ? { carrier: 'BOSTA', trackingNumber: view.shipment.trackingNumber, trackingUrl: view.shipment.trackingUrl }
+        : null,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
     };
@@ -975,6 +1031,7 @@ export class OrderService {
       status: order.status,
       cancelReason: order.cancelReason,
       refundReason: order.refundReason,
+      shipment: shipmentView(order, forCustomer),
       ...(forCustomer
         ? {}
         : {
@@ -1019,13 +1076,33 @@ export class OrderService {
       shippingAddress: address(order),
       notes: order.notes,
       locale: order.locale === 'ar' ? 'ar' : 'en',
+      trackingNumber: order.trackingNumber,
     };
   }
+}
+
+/** Public tracking page for a Bosta shipment */
+export const bostaTrackingUrl = (trackingNumber: string) =>
+  `https://bosta.co/en-eg/tracking-shipments?shipment-number=${encodeURIComponent(trackingNumber)}`;
+
+function shipmentView(o: Order, forCustomer: boolean) {
+  if (!o.trackingNumber && (forCustomer || (!o.shipmentStatus && !o.shipmentNote))) return null;
+  return {
+    carrier: 'BOSTA' as const,
+    trackingNumber: o.trackingNumber,
+    trackingUrl: o.trackingNumber ? bostaTrackingUrl(o.trackingNumber) : null,
+    status: o.shipmentStatus,
+    updatedAt: o.shipmentUpdatedAt,
+    ...(forCustomer
+      ? {}
+      : { state: o.shipmentState, note: o.shipmentNote, area: o.area, districtId: o.bostaDistrictId, deliveryId: o.bostaDeliveryId }),
+  };
 }
 
 function address(o: Order) {
   return {
     governorate: o.governorate,
+    area: o.area,
     city: o.city,
     street: o.street,
     building: o.building,

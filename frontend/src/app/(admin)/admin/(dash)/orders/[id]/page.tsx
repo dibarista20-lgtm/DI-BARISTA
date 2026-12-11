@@ -19,6 +19,7 @@ import {
   STATUS_LABEL,
   toCents,
 } from "@/components/admin/kit";
+import { ShipmentPanel } from "@/components/admin/ShipmentPanel";
 import { useIsAdmin } from "@/components/admin/session";
 import { useAdmin } from "@/lib/admin-i18n";
 import { api, get } from "@/lib/admin/api";
@@ -320,9 +321,11 @@ export default function OrderDetailPage() {
             </Link>
           </Panel>
 
+          <ShipmentPanel order={o} onChanged={() => qc.invalidateQueries({ queryKey: ["admin", "orders", "detail", id] })} />
+
           <Panel title={t("Delivery address")}>
             <p className="text-sm leading-relaxed">
-              {[a.governorate, a.city].filter(Boolean).join(" · ")}
+              {[a.governorate, a.area || a.city].filter(Boolean).join(" · ")}
               <br />
               {a.street}
               <br />

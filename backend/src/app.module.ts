@@ -28,6 +28,7 @@ import { CouponModule } from './modules/coupon/coupon.module';
 import { NewsletterModule } from './modules/newsletter/newsletter.module';
 import { ContactModule } from './modules/contact/contact.module';
 import { OrderModule } from './modules/order/order.module';
+import { CourierModule } from './modules/courier/courier.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { ProductModule } from './modules/product/product.module';
 import { TestStoreController } from './test-store.controller';
@@ -61,6 +62,7 @@ import { TestStoreController } from './test-store.controller';
     NewsletterModule,
     ContactModule,
     OrderModule,
+    CourierModule,
     PaymentModule,
     AnalyticsModule,
     AiModule,

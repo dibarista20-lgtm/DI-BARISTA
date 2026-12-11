@@ -135,6 +135,17 @@ function OrderResult({
               <p>{address}</p>
             </div>
           )}
+          {order.shipment?.trackingNumber && (
+            <div>
+              <h2 className="track-h ui-caps">{t.courierTracking}</h2>
+              <p dir="ltr" className="tabular-nums">{order.shipment.trackingNumber}</p>
+              {order.shipment.trackingUrl && (
+                <a className="track-courier" href={order.shipment.trackingUrl} target="_blank" rel="noreferrer">
+                  {t.trackCourier}
+                </a>
+              )}
+            </div>
+          )}
           <div>
             <h2 className="track-h ui-caps">{t.payment}</h2>
             <p>

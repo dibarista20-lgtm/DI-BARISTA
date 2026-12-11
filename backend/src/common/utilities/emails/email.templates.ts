@@ -47,6 +47,8 @@ export interface IEmailOrder {
   shippingAddress: { governorate?: string | null; street?: string; building?: string; city?: string; floor?: string; apartment?: string };
   notes?: string | null;
   locale?: EmailLocale;
+  /** Courier (Bosta) tracking number, once the parcel is booked */
+  trackingNumber?: string | null;
 }
 
 export interface IRenderedEmail {
@@ -129,10 +131,14 @@ const STRINGS = {
     confirmedCod: 'Thanks for your order! We’re roasting and packing it now. Please have the amount ready for the courier.',
     confirmedPaid: 'Thanks! Your payment went through and we’re roasting and packing your coffee now.',
     statusSubject: (n: string, s: string) => `Order ${n}: ${s}`,
+    tracking: (n: string) => `Bosta tracking number: ${n}`,
+    trackBosta: 'Track with Bosta',
+    codReady: 'Paying cash? Please have the amount ready.',
     statuses: {
       CONFIRMED: ['Confirmed', 'Your order is confirmed. We’ll start preparing it soon.'],
       PREPARING: ['Being prepared', 'We’ve started roasting and packing your order.'],
-      SHIPPED: ['On the way', 'The courier is on the way. Keep your phone close.'],
+      SHIPPED: ['On the way', 'Your order left our roastery with Bosta and is on its way to you.'],
+      OUT_FOR_DELIVERY: ['Out for delivery today', 'The Bosta courier has your order and is coming to you today. Keep your phone close.'],
       DELIVERED: ['Delivered', 'Your order was delivered. Enjoy every cup!'],
       CANCELLED: ['Cancelled', 'Your order was cancelled. If this is unexpected, just reply to this email.'],
     } as Record<string, [string, string]>,
@@ -186,10 +192,14 @@ const STRINGS = {
     confirmedCod: 'شكرًا على طلبك! بنحمّص ونجهّز قهوتك دلوقتي. جهّز المبلغ للمندوب لو سمحت.',
     confirmedPaid: 'شكرًا! الدفع وصل، وبنحمّص ونجهّز قهوتك دلوقتي.',
     statusSubject: (n: string, s: string) => `طلب ${n}: ${s}`,
+    tracking: (n: string) => `رقم التتبع في بوسطة: ${n}`,
+    trackBosta: 'تتبّع الشحنة مع بوسطة',
+    codReady: 'لو هتدفع كاش، جهّز المبلغ لو سمحت.',
     statuses: {
       CONFIRMED: ['اتأكد', 'طلبك اتأكد، وهنبدأ نجهّزه قريب.'],
       PREPARING: ['بيتجهّز', 'بدأنا نحمّص ونغلّف طلبك.'],
-      SHIPPED: ['في الطريق', 'المندوب في الطريق ليك، خلّي موبايلك جنبك.'],
+      SHIPPED: ['في الطريق', 'طلبك خرج من عندنا مع بوسطة وفي الطريق ليك.'],
+      OUT_FOR_DELIVERY: ['خارج للتوصيل النهارده', 'مندوب بوسطة معاه طلبك وجايلك النهارده. خلّي موبايلك جنبك.'],
       DELIVERED: ['وصل', 'طلبك وصل. بالهنا والشفا!'],
       CANCELLED: ['اتلغى', 'طلبك اتلغى. لو ده مش متوقع، رد على الإيميل ده.'],
     } as Record<string, [string, string]>,
@@ -348,6 +358,11 @@ function absoluteUrl(url: string): string {
   return /^https?:\/\//i.test(url) ? url : `${storefrontUrl()}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
+/** Bosta's public tracking page for a parcel */
+function bostaUrl(trackingNumber: string): string {
+  return `https://bosta.co/en-eg/tracking-shipments?shipment-number=${encodeURIComponent(trackingNumber)}`;
+}
+
 function trackUrl(order: IEmailOrder, locale: EmailLocale): string {
   return `${storefrontUrl()}/${locale}/track-order?order=${encodeURIComponent(order.orderNumber)}`;
 }
@@ -391,16 +406,27 @@ export class EmailTemplates {
     if (!copy) return null;
     const [label, message] = copy;
     const subject = s.statusSubject(order.orderNumber, label);
+    const onTheWay = status === 'SHIPPED' || status === 'OUT_FOR_DELIVERY';
+    const bosta = onTheWay && order.trackingNumber ? bostaUrl(order.trackingNumber) : '';
+    const cod = status === 'OUT_FOR_DELIVERY' && order.paymentMethod === 'CASH_ON_DELIVERY';
     const body = `
       ${eyebrow(`${s.order} ${order.orderNumber}`)}
       ${heading(label)}
       ${para(s.hi(order.customerName))}
       ${para(message)}
-      ${status === 'CANCELLED' ? '' : button(trackUrl(order, locale), s.track)}`;
+      ${cod ? para(s.codReady) : ''}
+      ${bosta ? para(s.tracking(order.trackingNumber!), C.muted) : ''}
+      ${status === 'CANCELLED' ? '' : button(bosta || trackUrl(order, locale), bosta ? s.trackBosta : s.track)}`;
     return {
       subject,
       html: layout({ title: subject, preheader: message, body, locale }),
-      text: textVersion([label, `${s.order}: ${order.orderNumber}`, message, `${s.track}: ${trackUrl(order, locale)}`]),
+      text: textVersion([
+        label,
+        `${s.order}: ${order.orderNumber}`,
+        message,
+        ...(bosta ? [s.tracking(order.trackingNumber!), `${s.trackBosta}: ${bosta}`] : []),
+        `${s.track}: ${trackUrl(order, locale)}`,
+      ]),
     };
   }
 

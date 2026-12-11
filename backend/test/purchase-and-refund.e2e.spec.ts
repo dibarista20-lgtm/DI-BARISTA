@@ -143,6 +143,7 @@ describe('E2E: card purchase → Paymob webhook → refund, and cash order → c
       stub(),
       stub(),
       stub({ render: jest.fn().mockResolvedValue(Buffer.from('')) }),
+      stub({ emit: jest.fn() }),
     );
     payments = new PaymentService(prisma, stub(), orders, config as never, security, cache as never);
     (orders as unknown as { paymentService: PaymentService }).paymentService = payments;

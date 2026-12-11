@@ -174,6 +174,23 @@ export function CheckoutForm({ locale, methods }: { locale: Locale; methods: Pay
   const [errors, setErrors] = useState<FieldError>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'placing' | 'redirecting'>('idle');
+  /** Areas the courier delivers to in the chosen governorate (suggestions for the area field) */
+  const [areas, setAreas] = useState<Array<{ id: string; en: string; ar: string }>>([]);
+  const areaListId = useId();
+  const pickedArea = (typed: string) => {
+    const t = typed.trim().toLowerCase();
+    return t ? areas.find((a) => a.en.toLowerCase() === t || a.ar === typed.trim()) : undefined;
+  };
+
+  useEffect(() => {
+    if (!fields.governorate) return;
+    const ctrl = new AbortController();
+    fetch(`/api/areas?governorate=${encodeURIComponent(fields.governorate)}`, { signal: ctrl.signal })
+      .then((r) => r.json())
+      .then((j: { areas?: Array<{ id: string; en: string; ar: string }> }) => setAreas(j.areas || []))
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [fields.governorate]);
 
   // Prefill from the last checkout on this device (localStorage only exists after hydration)
   useEffect(() => {
@@ -238,6 +255,8 @@ export function CheckoutForm({ locale, methods }: { locale: Locale; methods: Pay
           phone: fields.phone,
           governorate: fields.governorate,
           street: [fields.street.trim(), fields.city.trim(), fields.postal.trim()].filter(Boolean).join(', '),
+          area: fields.city.trim(),
+          districtId: pickedArea(fields.city)?.id,
           building: fields.building,
           floor: fields.floor,
           apartment: fields.apartment,
@@ -384,7 +403,12 @@ export function CheckoutForm({ locale, methods }: { locale: Locale; methods: Pay
               {input('apartment', t.apartment, { maxLength: 30 })}
             </div>
             <div className="co-grid-3">
-              {input('city', t.city, { autoComplete: 'address-level2', maxLength: 60 })}
+              {input('city', t.city, { autoComplete: 'address-level2', maxLength: 60, list: areaListId })}
+              <datalist id={areaListId}>
+                {areas.map((a) => (
+                  <option key={a.id} value={locale === 'ar' ? a.ar : a.en} />
+                ))}
+              </datalist>
               <div className="co-float co-select" data-invalid={Boolean(errors.governorate)}>
                 <select
                   id="co-governorate"

@@ -34,6 +34,7 @@ export interface OrderItem {
 
 export interface Address {
   governorate?: string | null;
+  area?: string | null;
   city: string;
   street: string;
   building: string;
@@ -64,6 +65,17 @@ export interface PaymentAttempt {
   createdAt: string;
 }
 
+export interface OrderShipment {
+  carrier: "BOSTA";
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  status: string | null;
+  updatedAt: string | null;
+  state?: number | null;
+  note?: string | null;
+  area?: string | null;
+}
+
 export interface Order {
   id: string;
   orderNumber: string;
@@ -91,6 +103,7 @@ export interface Order {
   status: OrderStatus;
   cancelReason?: string | null;
   refundReason?: string | null;
+  shipment?: OrderShipment | null;
   history?: HistoryEntry[];
   payments?: PaymentAttempt[];
   nextStatuses?: OrderStatus[];

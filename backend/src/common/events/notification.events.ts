@@ -3,6 +3,14 @@ export enum AppEvents {
   PASSWORD_RESET_REQUESTED = 'user.password_reset_requested',
   PAYMENT_COMPLETED = 'payment.completed',
   PAYMENT_FAILED = 'payment.failed',
+  /** An order is confirmed (cash order placed, online payment arrived): ready to ship */
+  ORDER_CONFIRMED = 'order.confirmed',
+  /** An order was cancelled by the store or the system */
+  ORDER_CANCELLED = 'order.cancelled',
+}
+
+export class OrderLifecycleEvent {
+  constructor(public readonly orderId: string) {}
 }
 
 export class UserRegisteredEvent {

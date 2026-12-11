@@ -303,6 +303,8 @@ export interface ITrackedOrder {
     street: string;
     building: string;
   };
+  /** Courier parcel, once booked */
+  shipment?: { carrier: 'BOSTA'; trackingNumber: string; trackingUrl: string | null } | null;
   createdAt?: string;
   updatedAt?: string;
 }

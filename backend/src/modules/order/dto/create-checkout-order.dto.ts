@@ -47,6 +47,18 @@ export class CheckoutShippingAddressDto {
   @IsString()
   @MaxLength(30)
   postalCode?: string = 'NA';
+
+  /** Area / district the customer typed or picked (e.g. "Zamalek") */
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  area?: string;
+
+  /** Bosta's district id when the area was picked from the suggestions */
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  districtId?: string;
 }
 
 export class CreateCheckoutOrderDto {
