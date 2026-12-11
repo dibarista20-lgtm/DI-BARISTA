@@ -7,6 +7,7 @@ import {
 import { LOCALE_META, type Locale } from '@/lib/i18n';
 import type { ICategoryRef, IProduct } from '@/lib/types';
 import { normalizeBilingualText } from '@/lib/arabic-search';
+import { parseQuery, productTags } from '@/lib/coffee-terms';
 
 /** Shop tabs, mapped to the API's category slugs ("all" = no filter) */
 export const SHOP_TABS = [
@@ -55,6 +56,8 @@ export interface IStoreProduct {
   categorySlugs: string[];
   /** First grind the product is sold in; the API rejects grinds a product doesn't offer */
   defaultGrind: string;
+  /** Search tags from the product's own data (roast, origin, cardamom…), see lib/coffee-terms */
+  searchTags?: string[];
 }
 
 /** Kept for the hero card, which uses the same shape */
@@ -135,6 +138,13 @@ export async function getStoreCatalog(locale: Locale): Promise<IStoreProduct[]> 
         refId(p.categoryId as string | ICategoryRef),
         ...(p.categoryIds ?? []).map((c) => refId(c)),
       ];
+      const categorySlugs = [
+        ...new Set(
+          categoryIds
+            .map((id) => slugById.get(id))
+            .filter((slug): slug is string => Boolean(slug)),
+        ),
+      ];
       return {
         id: p.id,
         slug: p.slug,
@@ -150,13 +160,8 @@ export async function getStoreCatalog(locale: Locale): Promise<IStoreProduct[]> 
         images,
         hasPhotos,
         isFeatured: Boolean(p.isFeatured),
-        categorySlugs: [
-          ...new Set(
-            categoryIds
-              .map((id) => slugById.get(id))
-              .filter((slug): slug is string => Boolean(slug)),
-          ),
-        ],
+        categorySlugs,
+        searchTags: productTags(p, categorySlugs),
         defaultGrind: p.availableGrinds?.[0] ?? 'WHOLE_BEAN',
       };
     })
@@ -196,41 +201,92 @@ export function paginateCatalog(
   };
 }
 
+export interface ISearchResult {
+  items: IStoreProduct[];
+  /** Nothing matched every word, so these are the closest products */
+  approximate: boolean;
+  /** Words the shopper typed that no shown product fully matches (e.g. "فاتح", "برازيلي") */
+  missing: string[];
+}
+
 /**
- * Bilingual search over the cached catalog: a product matches when every word of the query
- * appears in its English or Arabic name, notes or category (Arabic letter variants folded,
- * so "قهوه" finds "قهوة"). Results come back in the visitor's language.
+ * Bilingual search over the cached catalog. Everyday Egyptian words are understood
+ * (lib/coffee-terms: "فاتح", "محوّج", "حبهان", "برازيلي", "كبسولات"…) and matched against tags
+ * worked out from each product's own data; other words must appear in its English or Arabic
+ * name, notes or category. When nothing matches every word, the closest products come back
+ * with approximate=true and the words that couldn't be met.
  */
 export async function searchCatalog(
   locale: Locale,
   query: string,
   limit = 8,
-): Promise<IStoreProduct[]> {
-  const tokens = normalizeBilingualText(query.slice(0, 80))
-    .split(' ')
-    .filter(Boolean);
-  if (tokens.length === 0) return [];
+): Promise<ISearchResult> {
+  const parsed = parseQuery(query);
+  const empty: ISearchResult = { items: [], approximate: false, missing: [] };
+  if (!parsed.concepts.length && !parsed.free.length && !parsed.fillers.length) return empty;
 
-  const [en, ar] = await Promise.all([
-    getStoreCatalog('en'),
-    getStoreCatalog('ar'),
-  ]);
+  const [en, ar] = await Promise.all([getStoreCatalog('en'), getStoreCatalog('ar')]);
   const arById = new Map(ar.map((p) => [p.id, p]));
-  const results = locale === 'ar' ? ar : en;
   const enById = new Map(en.map((p) => [p.id, p]));
+  const results = locale === 'ar' ? ar : en;
 
-  return results
-    .filter((p) => {
-      const pair = [enById.get(p.id), arById.get(p.id)];
-      const haystack = normalizeBilingualText(
-        pair
-          .flatMap((x) => (x ? [x.name, x.notes, x.slug, ...x.categorySlugs] : []))
-          .join(' ')
-          .replace(/-/g, ' '),
-      );
-      return tokens.every((token) => haystack.includes(token));
-    })
+  // "بن" means beans or ground coffee in Egypt; "قهوة" means any of it
+  const wantsBeans = parsed.fillers.includes('بن');
+  const inScope = (p: IStoreProduct) =>
+    !wantsBeans || p.categorySlugs.some((c) => c === 'coffee-beans' || c === 'grinded');
+  if (!parsed.concepts.length && !parsed.free.length) {
+    return { items: results.filter(inScope).slice(0, limit), approximate: false, missing: [] };
+  }
+
+  const scored = results.map((p) => {
+    const pair = [enById.get(p.id), arById.get(p.id)];
+    const haystack = normalizeBilingualText(
+      pair
+        .flatMap((x) => (x ? [x.name, x.notes, x.slug, ...x.categorySlugs] : []))
+        .join(' ')
+        .replace(/-/g, ' '),
+    );
+    const tags = new Set(p.searchTags ?? []);
+    let score = 0;
+    const unmet: string[] = [];
+    for (const c of parsed.concepts) {
+      if (tags.has(c.tag)) score += 2;
+      else {
+        unmet.push(c.word);
+        if (c.near?.some((t) => tags.has(t))) score += 1;
+      }
+    }
+    for (const w of parsed.free) {
+      if (haystack.includes(w)) score += 2;
+      else unmet.push(w);
+    }
+    return { p, score, unmet };
+  });
+
+  const exact = scored.filter((r) => r.unmet.length === 0);
+  // "بن …" prefers beans and ground coffee, but a capsule that matches everything still counts
+  const exactInScope = exact.filter((r) => inScope(r.p));
+  const hits = exactInScope.length ? exactInScope : exact;
+  if (hits.length) return { items: hits.slice(0, limit).map((r) => r.p), approximate: false, missing: [] };
+
+  // Closest: only the best-scoring products, beans first when "بن" was typed
+  const ranked = scored
+    .map((r) => ({ ...r, rank: r.score + (r.score > 0 && inScope(r.p) ? 0.5 : 0) }))
+    .filter((r) => r.score > 0);
+  const best = Math.max(0, ...ranked.map((r) => r.rank));
+  let close = ranked
+    .filter((r) => r.rank === best)
     .slice(0, limit);
+  // Nothing close either (e.g. "بن برازيلي" when no Brazilian coffee is listed): suggest the beans
+  if (!close.length && wantsBeans) close = scored.filter((r) => inScope(r.p)).slice(0, limit).map((r) => ({ ...r, rank: 0 }));
+  const missing = [
+    ...new Set(
+      [...parsed.concepts.map((c) => c.word), ...parsed.free]
+        .filter((w) => close.every((r) => r.unmet.includes(w)))
+        .map((w) => parsed.typed.get(w) ?? w),
+    ),
+  ];
+  return { items: close.map((r) => r.p), approximate: close.length > 0, missing };
 }
 
 export interface IProductVariantOption {

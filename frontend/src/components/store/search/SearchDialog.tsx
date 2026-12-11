@@ -30,6 +30,8 @@ export function SearchDialog({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<IStoreProduct[]>([]);
+  /** Words nothing matched exactly; the results are then the closest coffees */
+  const [missing, setMissing] = useState<string[]>([]);
   const [status, setStatus] = useState<Status>('idle');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -67,9 +69,10 @@ export function SearchDialog({ locale }: { locale: Locale }) {
           `/api/search?locale=${locale}&q=${encodeURIComponent(q)}`,
           { signal: controller.signal },
         );
-        const json = (await res.json()) as { data?: IStoreProduct[] };
+        const json = (await res.json()) as { data?: IStoreProduct[]; approximate?: boolean; missing?: string[] };
         if (!res.ok) throw new Error(String(res.status));
         setResults(json.data ?? []);
+        setMissing(json.approximate ? json.missing ?? [] : []);
         setStatus('done');
       } catch (e) {
         if ((e as Error).name !== 'AbortError') setStatus('error');
@@ -163,7 +166,9 @@ export function SearchDialog({ locale }: { locale: Locale }) {
 
             {shown.length > 0 && (
               <>
-                <p className="search-count">{t.results(shown.length)}</p>
+                <p className="search-count">
+                  {missing.length ? t.closest(missing.join(' ')) : t.results(shown.length)}
+                </p>
                 <ul className="search-results">
                   {shown.map((p) => (
                     <li key={p.id} className="search-result">

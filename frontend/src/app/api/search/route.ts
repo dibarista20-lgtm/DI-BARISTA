@@ -9,9 +9,9 @@ export async function GET(request: NextRequest) {
   const locale = isLocale(localeParam) ? localeParam : 'en';
   if (!q) return NextResponse.json({ success: true, data: [] });
 
-  const data = await searchCatalog(locale, q);
+  const { items, approximate, missing } = await searchCatalog(locale, q);
   return NextResponse.json(
-    { success: true, data },
+    { success: true, data: items.map((p) => ({ ...p, searchTags: undefined })), approximate, missing },
     { headers: { 'Cache-Control': 'public, max-age=60' } },
   );
 }
